@@ -101,7 +101,7 @@ async function main() {
     console.log(`  teacher    : ${TEACHER_NAME}`)
     console.log(`  student    : ${STUDENT_NAME}`)
     console.log(`  password   : ${STUDENT_PASSWORD}`)
-    console.log(`  unlocked   : ${SCENE_GAMES.length} scene games, ${CONTINENT_GAMES.length} continent puzzles, ${ITEMS.length} items`)
+    console.log(`  unlocked   : ${SCENE_GAMES.length} scene games, ${ITEMS.length} items`)
 }
 
 try {
