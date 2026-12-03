@@ -18,6 +18,7 @@
 .welcome-page,
 .student-login-page,
 .student-dashboard,
+.not-found-page,
 .teacher-login-page,
 .teacher-dashboard {
     background-color: var(--sky-100);
@@ -28,7 +29,8 @@
 
 .welcome-page,
 .student-login-page,
-.student-dashboard {
+.student-dashboard,
+.not-found-page {
     background-image:
         linear-gradient(color-mix(in srgb, var(--sky-100) 15%, transparent), color-mix(in srgb, var(--sky-100) 15%, transparent)),
         var(--page-art);

@@ -12,7 +12,9 @@ import StudentSignUpPage from './pages/StudentSignUpPage'
 import TeacherDashboard from './pages/TeacherDashboard'
 import StudentDashboard from './pages/StudentDashboard'
 import PuzzlePreview from './pages/PuzzlePreview'
+import NotFoundPage from './pages/NotFoundPage'
 import FundingNotice from './components/FundingNotice'
+import ErrorBoundary from './components/ErrorBoundary'
 // Note: I think all the css of all these pages might get mixed with these imports
 // e.g. classes in TeacherDashboard.css have access to elements in StudentDashboard.jsx and vice versa, so we need to avoid using same classnames
 
@@ -54,39 +56,42 @@ function FundingFrame({ children }) {
 
 function App() {
     return (
-        <BrowserRouter>
-            <AuthProvider>
-                <FundingFrame>
-                    <Routes>
-                        <Route path="/" element={
-                            <PublicRoute><WelcomePage /></PublicRoute>
-                        } />
-                        <Route path="/login/teacher" element={
-                            <PublicRoute><TeacherLoginPage /></PublicRoute>
-                        } />
-                        <Route path="/login/student" element={
-                            <PublicRoute><StudentLoginPage /></PublicRoute>
-                        } />
-                        <Route path="/sign-up/student" element={
-                            <PublicRoute><StudentSignUpPage /></PublicRoute>
-                        } />
-                        <Route path="/teacher/dashboard" element={
-                            <ProtectedRoute role="teacher"><TeacherDashboard /></ProtectedRoute>
-                        } />
-                        <Route path="/student/dashboard" element={
-                            <ProtectedRoute role="student"><StudentDashboard /></ProtectedRoute>
-                        } />
-                        <Route path="/game" element={
-                            <ProtectedRoute role="student"><PhaserGame /></ProtectedRoute>
-                        } />
-                        {/* Development bench for the puzzle scenes; never in a build. */}
-                        {import.meta.env.DEV && (
-                            <Route path="/puzzle-preview" element={<PuzzlePreview />} />
-                        )}
-                    </Routes>
-                </FundingFrame>
-            </AuthProvider>
-        </BrowserRouter>
+        <ErrorBoundary>
+            <BrowserRouter>
+                <AuthProvider>
+                    <FundingFrame>
+                        <Routes>
+                            <Route path="/" element={
+                                <PublicRoute><WelcomePage /></PublicRoute>
+                            } />
+                            <Route path="/login/teacher" element={
+                                <PublicRoute><TeacherLoginPage /></PublicRoute>
+                            } />
+                            <Route path="/login/student" element={
+                                <PublicRoute><StudentLoginPage /></PublicRoute>
+                            } />
+                            <Route path="/sign-up/student" element={
+                                <PublicRoute><StudentSignUpPage /></PublicRoute>
+                            } />
+                            <Route path="/teacher/dashboard" element={
+                                <ProtectedRoute role="teacher"><TeacherDashboard /></ProtectedRoute>
+                            } />
+                            <Route path="/student/dashboard" element={
+                                <ProtectedRoute role="student"><StudentDashboard /></ProtectedRoute>
+                            } />
+                            <Route path="/game" element={
+                                <ProtectedRoute role="student"><PhaserGame /></ProtectedRoute>
+                            } />
+                            {/* Development bench for the puzzle scenes; never in a build. */}
+                            {import.meta.env.DEV && (
+                                <Route path="/puzzle-preview" element={<PuzzlePreview />} />
+                            )}
+                            <Route path="*" element={<NotFoundPage />} />
+                        </Routes>
+                    </FundingFrame>
+                </AuthProvider>
+            </BrowserRouter>
+        </ErrorBoundary>
     )
 }
 

@@ -1,0 +1,141 @@
+/* The not-found and crash page (NotFoundPage.jsx). Drawn like the pupil login
+   card: an ink outline with a dithered drop on the harbour ground (ground.css).
+   The buddy stands on the card's left edge, half outside it, as if it walked
+   off the map. */
+
+.not-found-page {
+    min-height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-6) var(--space-5);
+    color: var(--ink-900);
+    font-family: var(--font-body);
+}
+
+.not-found-page .site-logo {
+    margin: 0 0 var(--space-7);
+}
+
+.not-found-card {
+    --book-fill: var(--book-paper);
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(1rem, 4vw, 2rem);
+    width: min(100%, 560px);
+    padding: clamp(1.75rem, 5vw, 2.5rem) clamp(1.5rem, 5vw, 2.75rem);
+    border-radius: 26px;
+    animation: cardRise 0.6s 0.12s cubic-bezier(0.34, 1.3, 0.64, 1) backwards;
+}
+
+.not-found-card::after {
+    transform: translate(calc(var(--book-drop) * 1.5), calc(var(--book-drop) * 1.75));
+}
+
+.not-found-buddy {
+    flex: none;
+    width: clamp(90px, 20vw, 130px);
+    height: auto;
+    margin-bottom: -0.5rem;
+}
+
+.not-found-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.not-found-code {
+    margin: 0;
+    color: var(--ink-700);
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.not-found-card h2 {
+    margin: 0.15rem 0 0;
+    color: var(--navy-700);
+    font-size: clamp(1.6rem, 4vw, 2rem);
+    font-weight: 900;
+    line-height: 1.15;
+}
+
+.not-found-text {
+    margin: 0.6rem 0 1.5rem;
+    color: var(--ink-700);
+    font-size: clamp(0.95rem, 2vw, 1.05rem);
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+
+.not-found-button {
+    --book-fill: var(--book-paper);
+    --book-drop: 7px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 50px;
+    padding: 0 1.5rem;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--navy-700);
+    font-family: var(--font-body);
+    font-size: 17px;
+    font-weight: 900;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.not-found-button--main {
+    --book-fill: var(--book-sun);
+}
+
+.not-found-button:hover {
+    --book-fill: var(--book-chip);
+}
+
+.not-found-button--main:hover {
+    --book-fill: var(--book-sun-deep);
+}
+
+.not-found-button:focus-visible {
+    outline: 3px solid var(--navy-700);
+    outline-offset: 4px;
+}
+
+.not-found-button:active {
+    transform: translate(calc(var(--book-drop) * 0.65), calc(var(--book-drop) * 0.75));
+}
+
+.not-found-button:active::after {
+    display: none;
+}
+
+/* On a phone the buddy stands above the text. */
+@media (max-width: 480px) {
+    .not-found-card {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .not-found-buddy {
+        margin-bottom: 0;
+    }
+
+    .not-found-actions {
+        justify-content: center;
+    }
+}
