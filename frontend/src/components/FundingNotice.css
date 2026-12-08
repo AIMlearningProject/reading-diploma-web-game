@@ -34,6 +34,16 @@
     pointer-events: none;
 }
 
+/* The teacher's dashboard is straight-lined, not drawn in ink, so there the
+   band has no ink rule: it lifts off the page on a soft warm shadow. */
+.app-frame:has(.teacher-dashboard) .funding-notice {
+    box-shadow: 0 -6px 24px -14px rgba(44, 30, 5, 0.22);
+}
+
+.app-frame:has(.teacher-dashboard) .funding-notice::before {
+    display: none;
+}
+
 .funding-notice-logos {
     margin: 0;
     padding: 0;
