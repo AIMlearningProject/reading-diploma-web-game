@@ -3,6 +3,7 @@ import { CSS_COLORS, FONTS, INK, px } from './constants.js';
 import { iconImage } from './icons.js';
 import { SMALL_AMOUNT, inkCircle, inkShape } from './ink.js';
 import { isPressOnCanvas } from './canvasPress.js';
+import { isMotionReduced } from './motion.js';
 
 /**
  * Shared surfaces for the Phaser UI, drawn the way ink.css draws the pupil's
@@ -29,22 +30,42 @@ function wireInteraction(container, hitArea, contains, onClick, hoverScale) {
 /**
  * Hover and press feedback, and the action. It acts only on a release that
  * follows a press made on the canvas on the same object (canvasPress.js).
+ *
+ * The scale eases over a few frames instead of jumping; with reduced motion it
+ * still jumps. Only the press tween is replaced on the next change, so any
+ * other tween running on the container is left alone.
  */
 function wirePress(container, onClick, hoverScale, pressScale) {
     let isPressed = false;
+    let scaleTween = null;
+    const scaleTo = (target, duration) => {
+        scaleTween?.stop();
+        scaleTween = null;
+        if (isMotionReduced() || !container.scene) {
+            container.setScale(target);
+            return;
+        }
+        scaleTween = container.scene.tweens.add({
+            targets: container,
+            scale: target,
+            duration,
+            ease: 'Quad.easeOut'
+        });
+    };
     container.input.cursor = 'pointer';
-    container.on('pointerover', () => container.setScale(hoverScale));
-    container.on('pointerout', () => { container.setScale(1); isPressed = false; });
+    container.on('pointerover', () => scaleTo(hoverScale, 95));
+    container.on('pointerout', () => { scaleTo(1, 95); isPressed = false; });
     container.on('pointerdown', (pointer) => {
         if (!isPressOnCanvas(container.scene, pointer)) return;
-        container.setScale(pressScale);
+        scaleTo(pressScale, 65);
         isPressed = true;
     });
     container.on('pointerup', () => {
-        container.setScale(1);
+        scaleTo(1, 80);
         if (isPressed && onClick) onClick();
         isPressed = false;
     });
+    container.once('destroy', () => scaleTween?.stop());
 }
 
 function bodyText(scene, text, size, color = CSS_COLORS.NAVY) {
