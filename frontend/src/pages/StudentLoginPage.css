@@ -244,6 +244,37 @@
     background: transparent;
 }
 
+.student-login-page .form-group .ink-field > input {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Shows the typed password, for a pupil who is not sure what was typed. */
+.sl-pwd-toggle {
+    flex: none;
+    align-self: center;
+    min-height: 34px;
+    padding: 0.25rem 0.85rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--parchment-200);
+    color: var(--navy-700);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.sl-pwd-toggle:hover {
+    background: var(--book-chip);
+}
+
+.sl-pwd-toggle:focus-visible {
+    outline: 3px solid var(--navy-700);
+    outline-offset: 2px;
+}
+
 /* ── Error ───────────────────────────────────────────────── */
 .error-message {
     color: var(--state-danger);

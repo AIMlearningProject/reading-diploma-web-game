@@ -22,6 +22,7 @@ function StudentLoginPage() {
     const [teacherName, setTeacherName] = useState('')
     const [studentName, setStudentName] = useState('')
     const [password, setPassword] = useState('')
+    const [showPassword, setShowPassword] = useState(false)
     const [error, setError] = useState('')
     const [submitting, setSubmitting] = useState(false)
     const formRef = useRef(null)
@@ -105,12 +106,21 @@ function StudentLoginPage() {
                                 <span className="ink-field">
                                     <input
                                         id="sl-password"
-                                        type="password"
+                                        type={showPassword ? 'text' : 'password'}
                                         autoComplete="current-password"
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
                                         required
                                     />
+                                    <button
+                                        type="button"
+                                        className="sl-pwd-toggle"
+                                        onClick={() => setShowPassword(v => !v)}
+                                        aria-pressed={showPassword}
+                                        aria-label={showPassword ? 'Piilota salasana' : 'Näytä salasana'}
+                                    >
+                                        {showPassword ? 'Piilota' : 'Näytä'}
+                                    </button>
                                 </span>
                             </div>
                             {error && <p className="error-message">{error}</p>}
