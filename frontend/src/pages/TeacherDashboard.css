@@ -249,10 +249,35 @@
 .td-stat {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: var(--space-1);
+    min-height: 34px;
     padding: var(--space-4) var(--space-5);
     background: var(--parchment-000);
+    border: 0;
     border-radius: 0;
+    font-family: var(--font-body);
+    text-align: left;
+}
+
+/* The two counts that filter the roster are buttons. The one filtering it now
+ * carries a navy frame. */
+button.td-stat {
+    cursor: pointer;
+    transition: filter 0.15s;
+}
+
+button.td-stat:hover {
+    filter: brightness(0.96);
+}
+
+button.td-stat[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 3px var(--navy-700);
+}
+
+button.td-stat:focus-visible {
+    outline: 3px solid var(--navy-700);
+    outline-offset: 3px;
 }
 
 .td-stat strong {
@@ -381,6 +406,10 @@
 }
 
 /* ── Search and filter above the roster ──────────────────── */
+.td-roster-section {
+    scroll-margin-top: var(--space-6);
+}
+
 .td-roster-bar {
     display: flex;
     flex-wrap: wrap;

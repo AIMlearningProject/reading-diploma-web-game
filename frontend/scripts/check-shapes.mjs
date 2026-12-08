@@ -67,7 +67,7 @@ const CONTROLS = [
     '.diploma-books-pager button', '.diploma-books-field select',
     '.book-tab', '.copy-button', '.regen-btn', '.search-input',
     '.booktype-select', '.pager-button', '.add-book-btn', '.edit-profile-button',
-    '.td-cell', '.td-rail-link', '.td-student-name', '.td-switch-option'
+    '.td-cell', '.td-rail-link', '.td-student-name', '.td-switch-option', '.td-stat'
 ]
 
 const BASELINE = 'min-height: 34px'

@@ -238,6 +238,18 @@ function StudentManager() {
         </svg>
     )
 
+    // A count at the top filters the roster to the pupils it counts; pressed
+    // again, it shows everyone.
+    const showFiltered = (state) => {
+        const next = statusFilter === state ? 'all' : state
+        setStatusFilter(next)
+        if (next !== 'all') {
+            requestAnimationFrame(() => {
+                document.getElementById('td-roster')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            })
+        }
+    }
+
     const closeEdits = () => {
         setEditingId(null)
         setEditEmailId(null)
@@ -246,16 +258,27 @@ function StudentManager() {
 
     return (
         <div className="td-class">
-            {/* The class at a glance: three counts, each a block of its own colour. */}
+            {/* The class at a glance: three counts, each a block of its own colour.
+                The first two also filter the roster to the pupils they count. */}
             <div className="td-stats">
-                <div className={`td-stat td-stat--complete${reviewQueue.length > 0 ? ' td-stat--due' : ''}`}>
+                <button
+                    type="button"
+                    className={`td-stat td-stat--complete${reviewQueue.length > 0 ? ' td-stat--due' : ''}`}
+                    aria-pressed={statusFilter === 'complete'}
+                    onClick={() => showFiltered('complete')}
+                >
                     <strong>{reviewQueue.length}</strong>
                     <span>odottaa tarkistusta</span>
-                </div>
-                <div className="td-stat td-stat--resubmit">
+                </button>
+                <button
+                    type="button"
+                    className="td-stat td-stat--resubmit"
+                    aria-pressed={statusFilter === 'resubmit'}
+                    onClick={() => showFiltered('resubmit')}
+                >
                     <strong>{countState('resubmit')}</strong>
                     <span>palautettu korjattavaksi</span>
-                </div>
+                </button>
                 <div className="td-stat td-stat--reviewed">
                     <strong>{countState('reviewed')}<small> / {students.length * LEVELS.length}</small></strong>
                     <span>mannerta hyväksytty</span>
@@ -279,7 +302,7 @@ function StudentManager() {
                 </section>
             )}
 
-            <section className="dashboard-section td-roster-section" aria-labelledby="td-roster-title">
+            <section id="td-roster" className="dashboard-section td-roster-section" aria-labelledby="td-roster-title">
                 <div className="td-section-head">
                     <h2 id="td-roster-title">Oppilaat {students.length > 0 && <span className="student-count">{students.length}</span>}</h2>
                 </div>
