@@ -109,7 +109,7 @@ function StudentDashboard() {
     const statusFi = {
         "incomplete": "Kesken",
         "complete": "Suoritettu",
-        "resubmit": "X Hylätty",
+        "resubmit": "✕ Hylätty",
         "reviewed": "✓ Hyväksytty"
     }
 

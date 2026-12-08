@@ -122,7 +122,7 @@ export default function BookListPanel({ mapKey, nodeIndex = 1, onSelect, onClose
                         <p className='booklist-header-genre'>{genre.label}</p>
                     </div>
                     <button className='close-booklist-button ink-shape ink-shape--thin ink-drop' onClick={onClose}>
-                        X Peruuta
+                        ✕ Peruuta
                     </button>
                 </div>
                 <div className='book-searchbar'>
@@ -219,7 +219,7 @@ function ChooseTitlePanel({ book, onCancel, onConfirm }) {
                 <div className='booklist-header'>
                     <h3 className='booklist-header-title'>Mitä kirjaa luet?</h3>
                     <button className='close-booklist-button ink-shape ink-shape--thin ink-drop' onClick={onCancel}>
-                        X Peruuta
+                        ✕ Peruuta
                     </button>
                 </div>
                 <p className='choose-title-printed'>{book.title}</p>

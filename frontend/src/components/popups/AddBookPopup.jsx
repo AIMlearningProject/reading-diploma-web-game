@@ -78,7 +78,7 @@ function AddBookPopup({ open, onClose, onSelect, mapKey }) {
                             info={'Jos et löydä listasta kirjaa, jota haluat lukea, voit lisätä sen täällä itse. Kirjan lisääminen ei anna sinulle kirjaa, vaan se lisätään näkymään luokan yhteiseen listaan.'}
                         />
                         <button className="student-add-book-close-btn ink-shape ink-shape--thin ink-drop" onClick={onClose}>
-                            X Sulje
+                            ✕ Sulje
                         </button>
                     </div>
                 </div>
