@@ -9,15 +9,14 @@
 
 .invite-container {
     position: relative;
-    margin-bottom: var(--space-5);
-    /* The sticky header is z-index 20 and must stay above this. */
+    /* The sticky rail is z-index 20 and must stay above this. */
     z-index: 1;
 }
 
 .invite-card {
     margin-top: var(--space-2);
-    padding: 0 0 var(--space-3);
-    border-bottom: var(--border-hairline) solid rgba(196, 151, 58, 0.2);
+    padding: var(--space-4);
+    background: var(--parchment-200);
 }
 
 /* Header row */
@@ -72,9 +71,7 @@
     display: flex;
     align-items: flex-start;
     gap: var(--space-6);
-    margin-top: var(--space-3);
-    padding-top: var(--space-3);
-    border-top: var(--border-hairline) solid rgba(196, 151, 58, 0.35);
+    margin-top: var(--space-4);
     max-width: 800px;
 }
 

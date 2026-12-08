@@ -10,8 +10,9 @@
 //   1. RADIUS  Only 0, --radius-md, --radius-pill and --radius-round appear.
 //   2. BOX     A rule may not have both a full border and a non-zero radius
 //              unless its selector is something you click, type into, or look
-//              at as an image or a marker. Containers group with a rule
-//              (border-top / border-left) and a ground, never with a box.
+//              at as an image or a marker. Containers group with a ground of
+//              their own colour and with space, never with a box. (`border: 0`
+//              is no border.)
 //   3. BASELINE Every control declares min-height: 34px.
 //
 // Rule 2 is the one that matters: a border is a signal that something is
@@ -44,11 +45,11 @@ const RADII = new Set([
 ])
 
 // A selector may carry a box when it is one of these. Everything else groups
-// with a rule.
+// with a ground.
 const MAY_BE_A_BOX = [
     /button/i, /btn/i, /select/i, /input/i, /\.book-tab/, /\.continent-chip/,
     /\.avatar-option/, /\.pager/, /\.copy-/, /\.tr-popup-close/,
-    /\.status-legend-toggle/,                             // click
+    /\.status-legend-toggle/, /\.td-cell/,                 // click
     /\.voyage-rail/, /\.voyage-leg/, /\.student-count/, /\.status-legend-who/,
     /\.diploma-books-flag/, /\.node-row-index/, /\.continent-chip-level/,
     /\.status-legend-mark/, /\.gmail-g/, /\.avatar-check/, /\.avatar-badge/,
@@ -65,7 +66,8 @@ const CONTROLS = [
     '.status-legend-toggle', '.level-status-select', '.grade-select',
     '.diploma-books-pager button', '.diploma-books-field select',
     '.book-tab', '.copy-button', '.regen-btn', '.search-input',
-    '.booktype-select', '.pager-button', '.add-book-btn', '.edit-profile-button'
+    '.booktype-select', '.pager-button', '.add-book-btn', '.edit-profile-button',
+    '.td-cell', '.td-rail-link', '.td-student-name'
 ]
 
 const BASELINE = 'min-height: 34px'
@@ -97,10 +99,10 @@ for (const relative of FILES) {
 
         // 2. a box is only for something interactive, a marker, or an image
         const border = body.match(/(?:^|\s)border:\s*([^;]+);/)
-        const hasBorder = border && !/^none\b/.test(border[1].trim())
+        const hasBorder = border && !/^(?:none|0)(?:\s|$)/.test(border[1].trim())
         const rounded = value && value !== '0'
         if (hasBorder && rounded && MAY_BE_A_BOX.every(re => !re.test(selector))) {
-            problems.push(`${relative}  ${selector}\n    a bordered, rounded box, but nothing here is clickable or a marker — group it with a border-top or border-left and a ground instead`)
+            problems.push(`${relative}  ${selector}\n    a bordered, rounded box, but nothing here is clickable or a marker — group it with a ground of its own instead`)
         }
     }
 
