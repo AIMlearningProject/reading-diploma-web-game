@@ -56,8 +56,11 @@
 
 /* ── Base ───────────────────────────────────────────────── */
 
+/* clip, not hidden: hidden makes the body a scroll container of its own that
+   never scrolls, and a sticky header or rail inside it then scrolls away with
+   the page. */
 html, body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
