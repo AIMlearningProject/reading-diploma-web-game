@@ -129,6 +129,26 @@
     background: var(--navy-600);
 }
 
+/* Answers waiting for review: the sun's count beside Luokka. */
+.td-rail-badge {
+    display: inline-block;
+    min-width: 1.6em;
+    margin-left: var(--space-2);
+    padding: 0.1rem 0.45rem;
+    background: var(--book-sun);
+    border-radius: var(--radius-pill);
+    color: var(--navy-800);
+    font-size: var(--fs-badge);
+    font-weight: 900;
+    text-align: center;
+}
+
+/* On the sun segment itself the badge turns navy. */
+.td-rail-link--active .td-rail-badge {
+    background: var(--navy-800);
+    color: var(--book-sun);
+}
+
 /* The view on screen: the sun, as the primary button. */
 .td-rail-link--active,
 .td-rail-link--active:hover {

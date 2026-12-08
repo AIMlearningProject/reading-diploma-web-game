@@ -25,6 +25,9 @@ function TeacherDashboard() {
     const [view, setView] = useState('class')
     const [showTransferPopup, setShowTransferPopup] = useState(false)
     const [showAccountDeletionPopup, setShowAccountDeletionPopup] = useState(false)
+    // Answers waiting for the teacher's mark, counted by the class view. Kept
+    // here so the badge stays while another view is open.
+    const [awaitingReview, setAwaitingReview] = useState(0)
 
     const handleLogout = async () => {
         await logout()
@@ -50,12 +53,18 @@ function TeacherDashboard() {
                             type="button"
                             className={`td-rail-link${view === v.key ? ' td-rail-link--active' : ''}`}
                             aria-current={view === v.key ? 'page' : undefined}
+                            aria-label={v.key === 'class' && awaitingReview > 0 ? `${v.label}, ${awaitingReview} odottaa tarkistusta` : undefined}
                             onClick={() => {
                                 setView(v.key)
                                 window.scrollTo(0, 0)
                             }}
                         >
                             {v.label}
+                            {v.key === 'class' && awaitingReview > 0 && (
+                                <span className="td-rail-badge" aria-hidden="true">
+                                    {awaitingReview}
+                                </span>
+                            )}
                         </button>
                     ))}
                 </nav>
@@ -86,7 +95,7 @@ function TeacherDashboard() {
                 {/* The books stay loaded across the views: the class view shows the
                     titles of the books a pupil has read. */}
                 <BooksProvider>
-                    {view === 'class' && <StudentManager />}
+                    {view === 'class' && <StudentManager onAwaitingReviewChange={setAwaitingReview} />}
                     {view === 'books' && <BookManager />}
                 </BooksProvider>
                 {view === 'profile' && (
