@@ -22,7 +22,7 @@ function AccountDeletionPopup({ open, onClose, setShowTransferPopup }) {
         try {
             await deleteAllMyStudents()
             await deleteCurrentTeacher()
-            showToast('Käyttäjä ja oopilaat poistettu!')
+            showToast('Käyttäjä ja oppilaat poistettu!')
         } catch (err) {
             showToast(err?.message || 'Yhteysvirhe')
         }
