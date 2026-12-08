@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext } from 'react'
+import { useState, useEffect, useContext, useMemo } from 'react'
 import BooksContext from '../contexts/BooksContext'
 import InviteSection from './InviteSection'
 import StatusLegend from './StatusLegend'
@@ -39,6 +39,7 @@ function StudentManager() {
     const [loadingSubs, setLoadingSubs] = useState(false)
 
     const [adding, setAdding] = useState(false)
+    const [searchQuery, setSearchQuery] = useState('')
 
     const { books } = useContext(BooksContext)
 
@@ -200,6 +201,13 @@ function StudentManager() {
     const countState = (state) =>
         students.reduce((n, s) => n + LEVELS.filter(({ level }) => stateOf(s.id, level) === state).length, 0)
 
+    // The roster as the teacher has narrowed it: by name or e-mail.
+    const visibleStudents = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase()
+        if (!q) return students
+        return students.filter(s => `${s.name} ${s.email || ''}`.toLowerCase().includes(q))
+    }, [students, searchQuery])
+
     const pencil = (
         <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" width="13" height="13">
             <path d="M9.5 1.5L12.5 4.5L4.5 12.5H1.5V9.5L9.5 1.5Z" />
@@ -323,7 +331,31 @@ function StudentManager() {
                 )}
                 {error && <p className="section-error">{error}</p>}
 
-                {students.length > 0 ? (
+                {students.length > 0 && (
+                    <div className="td-roster-bar">
+                        <label className="td-search">
+                            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                                <circle cx="7" cy="7" r="4.5" />
+                                <path d="M10.5 10.5L14 14" />
+                            </svg>
+                            <input
+                                type="search"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Hae nimellä tai sähköpostilla"
+                                aria-label="Hae oppilasta nimellä tai sähköpostilla"
+                            />
+                        </label>
+                    </div>
+                )}
+
+                {students.length > 0 && visibleStudents.length === 0 && (
+                    <p className="empty-message">Hakuehdoilla ei löytynyt oppilaita.</p>
+                )}
+
+                {students.length === 0 ? (
+                    <p className="empty-message">Ei oppilaita vielä. Kutsu oppilaat linkillä tai lisää heidät käsin.</p>
+                ) : visibleStudents.length > 0 && (
                     <div className="td-roster">
                         <div className="td-roster-head" aria-hidden="true">
                             <span>Oppilas</span>
@@ -336,7 +368,7 @@ function StudentManager() {
                             <span />
                         </div>
                         <ul className="td-roster-list">
-                            {students.map((s) => {
+                            {visibleStudents.map((s) => {
                                 const progress = progressMap[s.id] || []
                                 const submissions = submissionsMap[s.id]
                                 const isExpanded = expandedId === s.id
@@ -591,8 +623,6 @@ function StudentManager() {
                             })}
                         </ul>
                     </div>
-                ) : (
-                    <p className="empty-message">Ei oppilaita vielä. Kutsu oppilaat linkillä tai lisää heidät käsin.</p>
                 )}
             </section>
         </div>

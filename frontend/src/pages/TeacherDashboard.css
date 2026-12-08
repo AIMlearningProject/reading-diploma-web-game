@@ -380,6 +380,44 @@
     background: var(--parchment-200);
 }
 
+/* ── Search and filter above the roster ──────────────────── */
+.td-roster-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    margin-bottom: var(--space-4);
+}
+
+/* The search is ruled like every other field on the teacher side. */
+.td-search {
+    flex: 1 1 16rem;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    max-width: 26rem;
+    min-height: 34px;
+    border-bottom: var(--border-frame) solid rgba(196, 151, 58, 0.45);
+    color: var(--ink-700);
+    transition: border-bottom-color 0.2s;
+}
+
+.td-search:focus-within {
+    border-bottom-color: var(--blue-400);
+}
+
+.td-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.45rem 0.1rem;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: var(--navy-700);
+    font-family: var(--font-body);
+    font-size: var(--fs-body);
+}
+
 /* ── Roster ──────────────────────────────────────────────── */
 /* One row per pupil: the name and a line of what they have done, the grade,
  * the eight continents as squares, and the way into the pupil's detail. */
