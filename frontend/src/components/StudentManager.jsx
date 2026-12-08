@@ -48,6 +48,7 @@ function StudentManager({ onAwaitingReviewChange }) {
     const [adding, setAdding] = useState(false)
     const [searchQuery, setSearchQuery] = useState('')
     const [statusFilter, setStatusFilter] = useState('all')
+    const [levelFilter, setLevelFilter] = useState('all')
 
     const { books } = useContext(BooksContext)
 
@@ -175,8 +176,12 @@ function StudentManager({ onAwaitingReviewChange }) {
     }
 
     // Opens a pupil (never closes one) and brings a level of theirs into view:
-    // the review queue and the roster's continent squares both lead here.
+    // the review queue and the roster's continent squares both lead here. A
+    // level hidden by the started-only filter is shown by turning it off.
     const openStudent = async (studentId, level) => {
+        if (level && !isStarted((progressMap[studentId] || []).find(p => p.level === level))) {
+            setLevelFilter('all')
+        }
         if (expandedId !== studentId) await handleToggleSubmissions(studentId)
         requestAnimationFrame(() => {
             const target = document.getElementById(level ? `td-level-${studentId}-${level}` : `td-student-${studentId}`)
@@ -195,6 +200,11 @@ function StudentManager({ onAwaitingReviewChange }) {
             return { ...prev, [studentId]: studentProgress }
         })
     }
+
+    // A continent counts as started once it has a state of its own or any
+    // reading on it.
+    const isStarted = (entry) =>
+        !!entry && (entry.level_status !== 'incomplete' || (entry.current_progress || 0) > 0)
 
     const stateOf = (studentId, level) =>
         (progressMap[studentId] || []).find(p => p.level === level)?.level_status || 'incomplete'
@@ -598,10 +608,33 @@ function StudentManager({ onAwaitingReviewChange }) {
                                                 {loadingSubs && !submissions ? (
                                                     <p className="empty-message">Ladataan...</p>
                                                 ) : progress.length > 0 ? (
+                                                    <>
+                                                    <div className="td-switch td-levels-switch" role="group" aria-label="Näytä mantereet">
+                                                        <button
+                                                            type="button"
+                                                            className={`td-switch-option${levelFilter === 'all' ? ' td-switch-option--active' : ''}`}
+                                                            aria-pressed={levelFilter === 'all'}
+                                                            onClick={() => setLevelFilter('all')}
+                                                        >
+                                                            Kaikki ({LEVELS.length})
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className={`td-switch-option${levelFilter === 'started' ? ' td-switch-option--active' : ''}`}
+                                                            aria-pressed={levelFilter === 'started'}
+                                                            onClick={() => setLevelFilter('started')}
+                                                        >
+                                                            Aloitetut ({progress.filter(p => isStarted(p)).length})
+                                                        </button>
+                                                    </div>
+                                                    {levelFilter === 'started' && progress.every(p => !isStarted(p)) ? (
+                                                        <p className="empty-message">Ei aloitettuja mantereita vielä.</p>
+                                                    ) : (
                                                     <div className="td-levels">
                                                         {LEVELS.map(({ level, name: levelName }) => {
                                                             const progressEntry = progress.find(p => p.level === level)
                                                             if (!progressEntry) return null
+                                                            if (levelFilter === 'started' && !isStarted(progressEntry)) return null
                                                             const sub = (submissions || []).find(sb => sb.completedLevel === progressEntry.id)
                                                             const status = progressEntry.level_status || 'incomplete'
                                                             // One book per stop on the continent's route. The teacher
@@ -671,6 +704,8 @@ function StudentManager({ onAwaitingReviewChange }) {
                                                             )
                                                         })}
                                                     </div>
+                                                    )}
+                                                    </>
                                                 ) : (
                                                     <p className="empty-message">Ei edistymistä vielä.</p>
                                                 )}

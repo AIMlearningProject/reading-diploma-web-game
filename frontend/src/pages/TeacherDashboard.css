@@ -710,6 +710,10 @@ button.td-cell:hover {
     color: var(--paper-warm);
 }
 
+.td-detail .td-levels-switch {
+    margin: 0 0 var(--space-4);
+}
+
 /* The eight continents, two to a row on a wide screen. */
 .td-levels {
     display: grid;
