@@ -1,19 +1,18 @@
 /* Teacher dashboard.
  *
+ * A navy rail on the left holds the teacher's three views (Luokka, Kirjat,
+ * Oma profiili) and the way out; the view itself fills the rest. The class
+ * view leads with what waits for the teacher: three counts, the answers to
+ * mark, then the class as one table of names against the eight continents.
+ *
  * Colours, type and spacing come from tokens.css. A literal below is one of
  * three things and nothing else: an alpha wash over a token colour, an SVG
  * data URI (an attribute inside a URL cannot read a custom property), or a
  * clamp() range, which has no flat token.
  *
  * Page CSS is global and unscoped, so the rules this page shares with
- * StudentDashboard.css -- .dashboard-section, .logout-button, .header-right,
- * .empty-message -- are scoped under .teacher-dashboard here. Without that the
- * two stylesheets define the same selectors with different values and whichever
- * is bundled last wins.
- *
- * Type on this page uses four sizes and no more: body for table text, body-sm
- * for controls and secondary text, badge for pills and counts, meta for the
- * small uppercase labels.
+ * StudentDashboard.css -- .dashboard-section, .logout-button, .empty-message --
+ * are scoped under .teacher-dashboard here.
  *
  * SHAPE LAW -- enforced by frontend/scripts/check-shapes.mjs, not by memory.
  *
@@ -23,13 +22,14 @@
  *        var(--radius-pill), var(--radius-round)
  *                           a marker: a status, a count, a numeral, an avatar.
  *   2. A border says "this is interactive". It is not a way to group. A
- *      container groups with a rule -- border-top or border-left -- and a ground
- *      tint. This is the rule that stops four panels nesting inside each other.
+ *      container groups with a ground of its own colour and with space; never
+ *      with a box, and never with a rule: no hairline under a heading, between
+ *      rows or down a panel's edge.
  *   3. Every control sits on one 34px baseline.
  *
- * The deliberate exception is .level-status-select, which is a control and a
- * status at once: it keeps a border because it is clickable, and its ground
- * carries the state colour.
+ * The deliberate exceptions are .level-status-select and .td-cell, which are
+ * controls and statuses at once: they keep a border because they are
+ * clickable, and their ground carries the state colour.
  */
 
 /* ── Page Shell ─────────────────────────────────────────── */
@@ -39,136 +39,717 @@
     position: relative;
 }
 
-/* One focus style for the whole page. Several controls below used to clear the
-   outline without putting anything back, which loses the keyboard user. */
+.teacher-dashboard {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    align-items: start;
+}
+
+/* One focus style for the whole page. */
 .teacher-dashboard :focus-visible {
     outline: var(--border-card) solid var(--blue-400);
     outline-offset: 2px;
 }
 
-/* ── Sticky Header ───────────────────────────────────────── */
-/* The pupil's paper strip, drawn the teacher's way: a straight brass hairline
- * under it instead of an ink rule, and the logo's sailboat beside the page
- * name. */
-.dashboard-header {
-    background: var(--book-paper);
-    border-bottom: var(--border-hairline) solid var(--brass-500);
-    padding: 1.25rem var(--space-7);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--space-3);
+/* ── Rail ────────────────────────────────────────────────── */
+/* A block of the brand's navy, the height of the screen. It is set apart from
+ * the page by its colour alone. */
+.td-rail {
     position: sticky;
     top: 0;
-    /* Above .dashboard-content, which is z-index 1. The cards used to scroll
-       over the bar because this was z-index auto. */
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding: var(--space-5) var(--space-4);
+    background: var(--navy-800);
+    color: var(--parchment-000);
     z-index: 20;
-    box-shadow: 0 2px 10px rgba(22, 45, 78, 0.08);
 }
 
-.dashboard-header h1 {
+.td-rail-brand {
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    min-width: 0;
-    font-family: var(--font-body);
-    font-size: clamp(1.1rem, 2.5vw, 1.35rem);
-    font-weight: 800;
-    color: var(--navy-700);
-    margin: 0;
-    letter-spacing: 0.02em;
+    padding: 0 var(--space-2);
 }
 
-.dashboard-header-boat {
+.td-rail-boat {
     display: block;
-    flex-shrink: 0;
-    width: 44px;
+    flex: none;
+    width: 46px;
     height: auto;
+    padding: 4px;
+    background: var(--book-paper);
+    border-radius: var(--radius-round);
 }
 
-.teacher-dashboard .header-right {
+.td-rail-brand span {
     display: flex;
-    align-items: center;
-    gap: var(--space-4);
-    flex-wrap: wrap;
+    flex-direction: column;
+    min-width: 0;
 }
 
-.teacher-dashboard .header-right span {
-    color: var(--ink-700);
+.td-rail-brand strong {
+    font-size: 1.2rem;
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+.td-rail-brand small {
+    color: var(--brass-200);
+    font-size: var(--fs-body-xs);
+    font-weight: 700;
+}
+
+.td-rail-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.td-rail-link {
+    min-height: 34px;
+    padding: var(--space-3) var(--space-4);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-md);
+    color: var(--parchment-000);
+    font-family: var(--font-body);
+    font-size: var(--fs-body);
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.td-rail-link:hover {
+    background: var(--navy-600);
+}
+
+/* The view on screen: the sun, as the primary button. */
+.td-rail-link--active,
+.td-rail-link--active:hover {
+    background: var(--book-sun);
+    color: var(--navy-800);
+    font-weight: 900;
+}
+
+.td-rail-foot {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: 0 var(--space-2);
+}
+
+.td-rail-user {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--brass-200);
     font-size: var(--fs-body-sm);
-    font-style: italic;
-    letter-spacing: 0.03em;
+    font-weight: 700;
 }
 
-/* Logout: a secondary button on paper, as the login page's back button. */
 .teacher-dashboard .logout-button {
     min-height: 34px;
-    background: transparent;
-    border: var(--border-hairline) solid var(--brass-500);
-    color: var(--navy-700);
-    border-radius: var(--radius-md);
     padding: var(--space-2) var(--space-4);
-    cursor: pointer;
-    font-size: var(--fs-body-sm);
+    background: transparent;
+    border: var(--border-hairline) solid rgba(253, 251, 244, 0.5);
+    border-radius: var(--radius-md);
+    color: var(--parchment-000);
     font-family: var(--font-body);
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    transition: background 0.18s, border-color 0.18s;
+    font-size: var(--fs-body-sm);
+    font-weight: 800;
     white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
 }
 
 .teacher-dashboard .logout-button:hover {
-    background: rgba(196, 151, 58, 0.15);
-    border-color: var(--brass-600);
-    color: var(--navy-700);
+    background: var(--navy-600);
+    border-color: var(--parchment-000);
 }
 
-/* ── Dashboard Content ───────────────────────────────────── */
-.dashboard-content {
-    padding: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 4vw, 2.5rem);
-    max-width: 1100px;
-    margin: 0 auto;
+/* ── Main ────────────────────────────────────────────────── */
+.td-main {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1180px;
+    padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 3vw, 2.75rem) var(--space-8);
     display: flex;
     flex-direction: column;
-    gap: var(--space-7);
-    position: relative;
-    z-index: 1;
+    gap: var(--space-5);
+    min-width: 0;
+}
+
+.td-main-head h1 {
+    margin: 0;
+    color: var(--navy-700);
+    font-family: var(--font-body);
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+.td-main-head p {
+    margin: var(--space-1) 0 0;
+    color: var(--ink-700);
+    font-size: var(--fs-body);
+}
+
+.td-class {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
 }
 
 /* ── Section Sheets ──────────────────────────────────────── */
-/* The sheet itself lives in paper.css, which every page shares. What stays
-   here is what only this page needs: its padding, and the entrance animation
-   turned off -- a teacher re-renders this page on every edit, and every page
-   stylesheet is bundled on every route, so StudentDashboard.css would
-   otherwise hand these elements its cardRise. */
+/* The sheet itself lives in paper.css. The entrance animation is turned off:
+   a teacher re-renders this page on every edit, and every page stylesheet is
+   bundled on every route. */
 .teacher-dashboard .dashboard-section {
-    padding: clamp(2rem, 4vw, 2.75rem);
+    padding: clamp(1.25rem, 3vw, 2rem);
     animation: none;
 }
 
-/* Section heading */
 .teacher-dashboard .dashboard-section h2 {
-    margin: 0 0 var(--space-5);
+    margin: 0 0 var(--space-4);
     color: var(--navy-700);
-    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    font-family: var(--font-body);
+    font-size: 1.3rem;
+    font-weight: 900;
+}
+
+.td-section-head h2 {
+    display: flex;
+    align-items: center;
+}
+
+/* A note goes as a plain line a size smaller, under what it explains. */
+.td-note {
+    margin: 0;
+    color: var(--ink-700);
+    font-size: var(--fs-body-sm);
+}
+
+/* ── Class counts ────────────────────────────────────────── */
+/* Three blocks, each on the ground of the state it counts: the same colours
+ * as the squares in the table below. */
+.td-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+}
+
+.td-stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-5);
+    background: var(--parchment-000);
+    border-radius: 0;
+}
+
+.td-stat strong {
+    color: var(--navy-700);
+    font-size: 2.4rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.td-stat strong small {
+    color: var(--ink-700);
+    font-size: 1rem;
     font-weight: 800;
-    letter-spacing: 0.14em;
+}
+
+.td-stat span {
+    color: var(--ink-900);
+    font-size: var(--fs-body-sm);
+    font-weight: 800;
+}
+
+/* Answers waiting: the sun, the one warm block on the page. */
+.td-stat--due {
+    background: var(--book-sun);
+}
+
+.td-stat--resubmit {
+    background: color-mix(in srgb, var(--state-resubmit) 14%, var(--parchment-000));
+}
+
+.td-stat--reviewed {
+    background: var(--state-reviewed-surface);
+}
+
+@media (max-width: 760px) {
+    .td-stats {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2);
+    }
+
+    .td-stat {
+        flex-direction: row;
+        align-items: baseline;
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4);
+    }
+
+    .td-stat strong {
+        font-size: 1.8rem;
+    }
+}
+
+/* ── Review queue ────────────────────────────────────────── */
+.td-queue-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Rows told apart by a ground on every other one, never by a rule. */
+.td-queue-item {
+    display: grid;
+    grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-3);
+}
+
+.td-queue-item:nth-child(odd) {
+    background: rgba(233, 185, 73, 0.16);
+}
+
+.td-queue-who {
+    color: var(--navy-700);
+    font-weight: 900;
+}
+
+.td-queue-what {
+    color: var(--ink-900);
+    font-size: var(--fs-body-sm);
+    font-weight: 700;
+}
+
+@media (max-width: 560px) {
+    .td-queue-item {
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: 0;
+    }
+
+    .td-queue-what {
+        grid-row: 2;
+    }
+
+    .td-queue-item .add-button {
+        grid-row: 1 / 3;
+        grid-column: 2;
+    }
+}
+
+/* ── Tools above the roster ──────────────────────────────── */
+/* The invite, the manual add and the legend: three toggles in a row. One that
+ * opens takes the full width under the row. */
+.td-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.td-tools .invite-container,
+.td-tools .status-legend {
+    margin: 0;
+}
+
+.td-tools .invite-container:has(.invite-card),
+.td-tools .status-legend:has(.status-legend-body) {
+    flex-basis: 100%;
+    order: 1;
+}
+
+.td-add-student {
+    margin: 0 0 var(--space-5);
+    padding: var(--space-4);
+    background: var(--parchment-200);
+}
+
+/* ── Roster ──────────────────────────────────────────────── */
+/* One row per pupil: the name and a line of what they have done, the grade,
+ * the eight continents as squares, and the way into the pupil's detail. */
+.td-roster-head,
+.td-student-row {
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) 118px auto 92px;
+    align-items: center;
+    column-gap: var(--space-4);
+    padding: var(--space-2) var(--space-3);
+}
+
+.td-roster-head {
+    padding-bottom: var(--space-2);
+    color: var(--ink-700);
+    font-size: var(--fs-meta);
+    font-weight: 800;
+    letter-spacing: var(--ls-label);
     text-transform: uppercase;
 }
 
-/* A short flat bar in the primary button's sun, as under the login heading. */
-.teacher-dashboard .dashboard-section h2::after {
-    content: '';
-    display: block;
-    width: 40px;
-    height: 3px;
-    background: var(--book-sun);
-    margin: 0.6rem 0 0;
+.td-roster-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
-/* ── Logbook Table ───────────────────────────────────────── */
+.td-student:nth-child(odd) > .td-student-row {
+    background: var(--parchment-200);
+}
+
+.td-student-row {
+    transition: background 0.15s;
+}
+
+.td-student-row:hover {
+    background: rgba(233, 185, 73, 0.14);
+}
+
+/* An open pupil: the row turns navy, a header for the detail under it. */
+.td-student--open > .td-student-row,
+.td-student--open:nth-child(odd) > .td-student-row {
+    background: var(--navy-700);
+}
+
+.td-student-name {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    min-width: 0;
+    min-height: 34px;
+    padding: var(--space-1) 0;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-md);
+    font-family: var(--font-body);
+    text-align: left;
+    cursor: pointer;
+}
+
+.td-student-name strong {
+    color: var(--navy-700);
+    font-size: var(--fs-body);
+    font-weight: 900;
+}
+
+.td-student-name span {
+    color: var(--ink-700);
+    font-size: var(--fs-body-xs);
+    font-weight: 700;
+}
+
+.td-student--open .td-student-name strong,
+.td-student--open .td-student-name span,
+.td-student--open .grade-select,
+.td-student--open .td-student-toggle {
+    color: var(--parchment-000);
+}
+
+.td-student--open .grade-select option {
+    color: var(--ink-900);
+}
+
+.td-student-toggle {
+    justify-self: end;
+}
+
+.td-student--open .td-student-toggle {
+    border-color: rgba(253, 251, 244, 0.5);
+}
+
+.td-student--open .td-student-toggle:hover {
+    background: var(--navy-600);
+}
+
+/* ── Continent squares ───────────────────────────────────── */
+.td-cells {
+    display: grid;
+    grid-template-columns: repeat(8, 34px);
+    gap: 6px;
+}
+
+.td-cells--head span {
+    text-align: center;
+}
+
+.td-cell {
+    box-sizing: border-box;
+    width: 34px;
+    min-height: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    border: var(--border-frame) solid var(--line-300);
+    border-radius: var(--radius-md);
+    background: var(--parchment-000);
+    color: var(--ink-500);
+    font-family: var(--font-body);
+    font-size: var(--fs-body-sm);
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.12s;
+}
+
+button.td-cell:hover {
+    transform: translateY(-2px);
+}
+
+.td-cell--started {
+    background: var(--sky-100);
+    border-color: var(--blue-400);
+    color: var(--navy-600);
+}
+
+.td-cell--complete {
+    background: var(--book-sun);
+    border-color: var(--brass-700);
+    color: var(--navy-800);
+    font-weight: 900;
+}
+
+.td-cell--reviewed {
+    background: var(--state-reviewed);
+    border-color: var(--state-reviewed);
+    color: var(--page-white);
+}
+
+.td-cell--resubmit {
+    background: color-mix(in srgb, var(--state-resubmit) 30%, var(--page-white));
+    border-color: var(--state-resubmit);
+    color: var(--state-resubmit-ink);
+}
+
+/* The same square as a marker: in the legend and on a level's heading. */
+.td-cell--marker {
+    flex: none;
+    cursor: default;
+}
+
+/* ── Pupil detail ────────────────────────────────────────── */
+.td-detail {
+    padding: var(--space-5) var(--space-4) var(--space-6);
+    background: var(--parchment-100);
+}
+
+.td-account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-4) var(--space-6);
+    margin-bottom: var(--space-5);
+}
+
+.td-account-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.td-label {
+    color: var(--ink-700);
+    font-size: var(--fs-meta);
+    font-weight: 800;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+}
+
+.td-account-value,
+.td-account-edit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 34px;
+    color: var(--ink-900);
+    font-weight: 700;
+}
+
+.td-account-edit .inline-edit-input {
+    width: 14rem;
+    max-width: 100%;
+}
+
+/* Removing a pupil is rare and cannot be undone, so the button is quiet until
+ * it is reached for. */
+.td-account .td-account-delete {
+    margin-left: auto;
+    border-color: transparent;
+    color: var(--ink-700);
+}
+
+.td-account .td-account-delete:hover,
+.td-account .td-account-delete:focus-visible {
+    border-color: var(--state-danger);
+    background: var(--state-danger);
+    color: var(--paper-warm);
+}
+
+/* The eight continents, two to a row on a wide screen. */
+.td-levels {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: var(--space-4);
+}
+
+.td-level {
+    padding: var(--space-4);
+    background: var(--parchment-000);
+    scroll-margin: var(--space-8);
+}
+
+/* Waiting for the teacher's mark: on a wash of the sun. */
+.td-level--complete {
+    background: color-mix(in srgb, var(--book-sun) 24%, var(--parchment-000));
+}
+
+.td-level-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+}
+
+.td-level-head h3 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    color: var(--navy-700);
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 900;
+}
+
+.submission-qa {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.submission-pair dt {
+    color: var(--ink-700);
+    font-size: var(--fs-body-sm);
+    font-weight: 700;
+}
+
+.submission-pair dd {
+    margin: 2px 0 0;
+    color: var(--ink-900);
+    font-size: var(--fs-body);
+    line-height: 1.5;
+}
+
+.submission-none {
+    margin: 0;
+    color: var(--ink-700);
+    font-size: var(--fs-body-sm);
+    font-style: italic;
+}
+
+/* ── Narrow screens ──────────────────────────────────────── */
+/* The rail lies across the top as a bar; the views become tabs in it. */
+@media (max-width: 900px) {
+    .teacher-dashboard {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .td-rail {
+        height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2) var(--space-4);
+        padding: var(--space-3) var(--space-4);
+    }
+
+    .td-rail-brand small,
+    .td-rail-user {
+        display: none;
+    }
+
+    .td-rail-boat {
+        width: 38px;
+    }
+
+    .td-rail-nav {
+        order: 3;
+        flex-basis: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+    }
+
+    .td-rail-link {
+        padding: var(--space-2) var(--space-3);
+        white-space: nowrap;
+    }
+
+    .td-rail-foot {
+        margin: 0 0 0 auto;
+        padding: 0;
+    }
+}
+
+@media (max-width: 760px) {
+    .td-roster-head {
+        display: none;
+    }
+
+    .td-student-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: var(--space-2);
+        padding: var(--space-3);
+    }
+
+    .td-student-row .grade-select {
+        grid-row: 2;
+        justify-self: start;
+    }
+
+    .td-student-row .td-cells {
+        grid-column: 1 / -1;
+        grid-row: 3;
+    }
+
+    .td-student-toggle {
+        grid-column: 2;
+        grid-row: 1 / 3;
+    }
+
+    .td-account .td-account-delete {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 400px) {
+    .td-cells {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 4px;
+    }
+
+    .td-cell {
+        width: 100%;
+    }
+}
+
 .mobile-book-list {
     display: none;
 }
@@ -179,13 +760,6 @@
     min-width: 48px;
 }
 
-/* The actions column is the right-hand edge of the table. Everything in it
-   hangs off that edge, including the progress toggle on the row below, which
-   sits in a cell spanning all four columns -- the two used to be measured from
-   different sides, so nothing in this column lined up with anything else. Both
-   cells carry the same right padding, so both edges land together. */
-/* .roster-table, not .data-table: the diploma book list shares the table class
-   and its last column is a continent, not a column of actions. */
 .roster-table th:last-child,
 td[data-label="Toiminnot"] {
     text-align: right;
@@ -193,11 +767,6 @@ td[data-label="Toiminnot"] {
 
 td[data-label="Toiminnot"] {
     white-space: nowrap;
-}
-
-/* Inside the cell, a block of fields is still read left to right. */
-td[data-label="Toiminnot"] .pwd-reset-widget {
-    text-align: left;
 }
 
 .data-table {
@@ -215,68 +784,15 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
     text-transform: uppercase;
     letter-spacing: var(--ls-label);
     padding: 0 var(--space-4) var(--space-3);
-    border-bottom: var(--border-frame) solid rgba(196, 151, 58, 0.4);
     text-align: left;
 }
 
 .data-table td {
     padding: 0.85rem var(--space-4);
-    border-bottom: var(--border-hairline) solid rgba(196, 151, 58, 0.12);
     font-size: var(--fs-body);
     color: var(--ink-900);
     text-align: left;
     transition: background 0.18s, box-shadow 0.18s;
-}
-
-/* A pupil is one block of two rows -- who they are, and how far they have got.
-   The rule belongs under the block, not through the middle of it, and the two
-   rows share one ground so the block reads as one thing. */
-.data-table tr.student-info-row td {
-    border-bottom: none;
-    padding-bottom: 0.35rem;
-}
-
-/* The name is where the eye lands; everything else in the row is a detail
-   about it and is set one step down. */
-.data-table td[data-label="Nimi"] {
-    font-weight: 800;
-    color: var(--navy-700);
-}
-
-.roster-table td[data-label="Luokka-aste"],
-.roster-table td[data-label="Sähköposti"] {
-    font-size: var(--fs-body-sm);
-}
-
-/* An edit pencil used to be an inline box trailing the value, so it landed
-   wherever that value happened to end -- a different place on every row, and on
-   a narrow window a long name pushed it onto a line of its own. It belongs to
-   the cell, not to the text, so the cell lays it out: value on the left, pencil
-   against the right edge, one column of pencils down the table and no wrap.
-
-   Scoped to the roster: the diploma book list has a Nimi column too, and
-   nothing in it is editable.
-
-   The cell stays a table cell here. As a flex box it stopped stretching to the
-   row's height, so whenever another cell in the row grew taller (a wrapped
-   grade on a narrower window) the hover tint and the brass bar broke into
-   gaps. The flex layout is only needed in the mobile cards, see below. */
-.roster-table td[data-label="Nimi"],
-.roster-table td[data-label="Sähköposti"] {
-    position: relative;
-    /* the lane the pencil is pinned in */
-    padding-right: 42px;
-    min-width: 0;
-}
-
-/* Pinned rather than pushed: a long address would otherwise shove the pencil
-   past the edge instead of wrapping under it. */
-.roster-table td[data-label="Nimi"] > .icon-btn--edit,
-.roster-table td[data-label="Sähköposti"] > .icon-btn--edit {
-    position: absolute;
-    top: 50%;
-    right: var(--space-2);
-    transform: translateY(-50%);
 }
 
 .book-cover-thumb {
@@ -317,8 +833,8 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
     box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
 }
 
-.data-table tbody tr:last-child td {
-    border-bottom: none;
+.data-table tbody tr:nth-child(odd) td {
+    background: var(--parchment-200);
 }
 
 .data-table tbody tr.book-item-row:hover td {
@@ -344,8 +860,6 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
     flex-wrap: wrap;
     align-items: flex-end;
     margin-top: var(--space-4);
-    padding-top: var(--space-4);
-    border-top: var(--border-hairline) solid rgba(196, 151, 58, 0.2);
 }
 
 .add-form .form-group {
@@ -386,6 +900,7 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
     border-bottom-color: var(--blue-400);
     background: rgba(74, 144, 217, 0.04);
 }
+
 
 /* ── Primary Button ──────────────────────────────────────── */
 /* The one warm button per view, on the same flat --book-sun as the pupil's
@@ -550,6 +1065,7 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
     box-shadow: none;
 }
 
+
 /* ── Empty & Error States ────────────────────────────────── */
 .teacher-dashboard .empty-message {
     color: var(--ink-700);
@@ -625,6 +1141,7 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
     outline: none;
 }
 
+
 /* ── Cancel Button — Ghost Secondary ────────────────────── */
 .cancel-button {
     min-height: 34px;
@@ -665,100 +1182,6 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
     text-transform: uppercase;
 }
 
-/* ── Editing row highlight ───────────────────────────────── */
-.data-table tr.editing-row td {
-    background: rgba(196, 151, 58, 0.09);
-}
-
-.data-table tr.editing-row td:first-child {
-    box-shadow: inset var(--border-accent) 0 0 var(--brass-500);
-}
-
-/* ── Lock row — password reset mode ─────────────────────── */
-.data-table tr.lock-row td {
-    background: rgba(22, 45, 78, 0.05);
-}
-
-.data-table tr.lock-row td:first-child {
-    box-shadow: inset var(--border-accent) 0 0 var(--navy-700);
-}
-
-/* ── Password Reset Widget ───────────────────────────────── */
-.pwd-reset-widget {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: 0.6rem var(--space-3);
-    background: rgba(22, 45, 78, 0.05);
-    border: none;
-    border-left: var(--border-accent) solid rgba(22, 45, 78, 0.35);
-    border-radius: 0;
-}
-
-.pwd-reset-input {
-    background: transparent;
-    border: none;
-    border-bottom: var(--border-card) solid rgba(22, 45, 78, 0.35);
-    color: var(--navy-700);
-    font-family: var(--font-body);
-    font-size: inherit;
-    letter-spacing: 0.12em;
-    padding: 0.25rem 0.1rem;
-    width: 100%;
-    outline: none;
-    transition: border-bottom-color 0.2s;
-}
-
-.pwd-reset-input:focus {
-    border-bottom-color: var(--navy-700);
-    background: rgba(22, 45, 78, 0.03);
-}
-
-.pwd-reset-input::placeholder {
-    letter-spacing: 0.04em;
-    color: var(--state-neutral);
-    font-style: italic;
-}
-
-.pwd-reset-actions {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-}
-
-.pwd-save-btn {
-    min-height: 34px;
-    background: linear-gradient(180deg, var(--navy-500) 0%, var(--navy-700) 100%);
-    color: var(--brass-300);
-    border: var(--border-hairline) solid rgba(22, 45, 78, 0.5);
-    border-radius: var(--radius-md);
-    padding: 0.45rem 0.9rem;
-    font-size: var(--fs-body-sm);
-    font-family: var(--font-body);
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(22, 45, 78, 0.18);
-    transition: all 0.15s ease;
-}
-
-.pwd-save-btn:hover {
-    background: linear-gradient(180deg, var(--navy-500) 0%, var(--navy-600) 100%);
-    box-shadow: 0 3px 12px rgba(22, 45, 78, 0.28);
-}
-
-.pwd-save-btn:active {
-    box-shadow: 0 1px 4px rgba(22, 45, 78, 0.12);
-}
-
-.pwd-reset-error {
-    color: var(--state-danger);
-    font-size: var(--fs-body-sm);
-    font-weight: 700;
-    font-style: italic;
-    margin: 0;
-}
 
 /* ── Gmail G badge ───────────────────────────────────────── */
 .gmail-g {
@@ -785,100 +1208,6 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
     font-style: italic;
 }
 
-/* ── Progress Row ───────────────────────────────────────── */
-.progress-row td {
-    padding: 0 var(--space-4) 0.85rem;
-    border-bottom: var(--border-hairline) solid rgba(196, 151, 58, 0.18);
-}
-
-.progress-bar-row {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-}
-
-/* Scoped: StudentDashboard.css already owns a .voyage-summary, and page CSS
-   here is global.
-
-   The eight continents are one voyage, so they are drawn as one object with
-   eight legs rather than eight badges. A leg and the status select for the same
-   level carry the same colours -- that pairing is the contract between the
-   teacher side and the pupil side. */
-/* The rail needs a width of its own. As a plain flex item this column was
-   sized by its widest child, which is the caption -- so a pupil whose summary
-   read "Ei suorituksia vielä" got a longer rail than one reading "Hylätty 1". */
-.teacher-dashboard .voyage {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    flex: 0 1 420px;
-    min-width: 0;
-    max-width: 420px;
-}
-
-.teacher-dashboard .voyage-rail {
-    display: flex;
-    width: 100%;
-    min-height: 26px;
-    border: var(--border-hairline) solid var(--brass-600);
-    border-radius: var(--radius-pill);
-    overflow: hidden;
-}
-
-.teacher-dashboard .voyage-leg {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--parchment-200);
-    border-right: var(--border-hairline) solid rgba(196, 151, 58, 0.4);
-    color: var(--state-neutral);
-    font-family: var(--font-body);
-    font-size: var(--fs-badge);
-    font-weight: 800;
-    letter-spacing: 0.04em;
-}
-
-.teacher-dashboard .voyage-leg:last-child {
-    border-right: none;
-}
-
-.teacher-dashboard .voyage-leg--complete {
-    background: linear-gradient(180deg, var(--brass-300), var(--brass-500));
-    color: var(--navy-700);
-}
-
-.teacher-dashboard .voyage-leg--reviewed {
-    background: linear-gradient(180deg, var(--state-reviewed-border), var(--state-reviewed));
-    color: #fff;
-}
-
-.teacher-dashboard .voyage-leg--resubmit {
-    background: rgba(155, 115, 245, 0.35);
-    color: var(--state-resubmit-ink);
-}
-
-/* The rail carries colour, so this line carries the words. A state is never
-   colour alone, and eight badges each holding their own numeral used to be
-   what satisfied that; now this does. */
-.teacher-dashboard .voyage-summary {
-    margin: 0;
-    /* StudentDashboard.css scopes its own .voyage-summary to .voyage-log now;
-       this stays as a guard in case it ever leaks again. */
-    font-style: normal;
-    font-size: var(--fs-badge);
-    font-weight: 700;
-    color: var(--ink-700);
-    letter-spacing: 0.04em;
-}
-
-/* One leg on its own, as a swatch in the legend. */
-.teacher-dashboard .voyage-rail--swatch {
-    width: 2.4rem;
-    max-width: none;
-    flex: 0 0 auto;
-}
 
 .expand-btn {
     background: none;
@@ -894,7 +1223,6 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    margin-left: auto;
     transition: all 0.15s;
     letter-spacing: 0.04em;
 }
@@ -975,259 +1303,6 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
     letter-spacing: var(--ls-label);
 }
 
-.submissions-detail {
-    margin-top: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    background: rgba(253, 251, 244, 0.7);
-    border-left: var(--border-accent) solid var(--brass-500);
-    border-radius: 0;
-}
-
-.submission-group {
-    margin-bottom: var(--space-4);
-    padding-bottom: var(--space-3);
-    border-bottom: var(--border-hairline) solid rgba(196, 151, 58, 0.12);
-}
-
-.submission-group:last-child {
-    margin-bottom: 0;
-    padding-bottom: 0;
-    border-bottom: none;
-}
-
-/* Cinzel Decorative below 20px is unreadable and this line sits at 15px. */
-.submission-level-title {
-    align-items: center;
-    font-family: var(--font-body);
-    font-size: var(--fs-label-strong);
-    letter-spacing: var(--ls-label-strong);
-    color: var(--navy-700);
-    margin: 0 0 var(--space-2);
-    font-weight: 800;
-}
-
-.submission-qa {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-}
-
-.submission-qa p {
-    margin: 0;
-    font-size: var(--fs-body-sm);
-    color: var(--ink-900);
-    line-height: 1.5;
-}
-
-.submission-qa strong {
-    color: var(--ink-700);
-    font-size: var(--fs-badge);
-    letter-spacing: var(--ls-label);
-}
-
-.submission-answer {
-    padding-left: var(--space-5);
-    margin-bottom: 0.35rem !important;
-    color: var(--ink-900);
-}
-
-/* ── Mobile: Compact Nav Bar ───────────────────────────── */
-@media (max-width: 600px) {
-    .dashboard-header {
-        padding: var(--space-3) var(--space-4);
-        flex-wrap: nowrap;
-        gap: var(--space-2);
-    }
-    .dashboard-header h1 {
-        gap: var(--space-2);
-        font-size: 0.95rem;
-    }
-    /* Takes a second line on a phone; cut short it read "Opettajan hallintap…". */
-    .dashboard-header h1 span {
-        min-width: 0;
-        line-height: 1.15;
-    }
-    .dashboard-header-boat {
-        width: 30px;
-    }
-    .teacher-dashboard .header-right {
-        flex-wrap: nowrap;
-        gap: var(--space-2);
-        flex-shrink: 0;
-    }
-    .teacher-dashboard .header-right span {
-        display: none;
-    }
-    .teacher-dashboard .logout-button {
-        padding: 0.4rem 0.7rem;
-        font-size: var(--fs-badge);
-    }
-}
-
-/* ── Mobile: Convert Progress Row Into Card ───────────────────────── */
-@media (max-width: 600px) {
-    .teacher-dashboard .dashboard-section {
-        padding: var(--space-3) !important;
-    }
-    .data-table thead { display: none; }
-    .data-table, .data-table tbody, .data-table tr, .data-table td {
-        display: block;
-        width: 100%;
-        box-sizing: border-box;
-    }
-    .data-table tr {
-        border: none;
-        border-top: var(--border-frame) solid rgba(196, 151, 58, 0.45);
-        border-radius: 0;
-        margin-bottom: var(--space-3);
-        background: rgba(253, 251, 244, 0.5);
-        padding: var(--space-2);
-    }
-    .data-table td {
-        padding: var(--space-4) 0;
-    }
-    .data-table td::before {
-        content: attr(data-label);
-        font-weight: 700;
-        color: var(--ink-700);
-        font-size: var(--fs-badge);
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        min-width: 5rem;
-    }
-    .data-table td:first-child::before { content: ''; min-width: 0; }
-
-    /* Each cell carries its own label here, so label and value sit side by
-       side; the gap keeps a word longer than the label's 5rem off the value. */
-    .roster-table td[data-label="Nimi"],
-    .roster-table td[data-label="Sähköposti"] {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-    }
-
-    /* A label longer than its 5rem (SÄHKÖPOSTI) used to be squeezed back to
-       5rem and spill into the G badge. */
-    .roster-table td[data-label="Nimi"]::before,
-    .roster-table td[data-label="Sähköposti"]::before {
-        flex-shrink: 0;
-    }
-
-    /* The address may wrap, so it stays clear of the pencil's lane. */
-    .roster-email {
-        min-width: 0;
-        overflow-wrap: anywhere;
-    }
-
-    .add-form select {
-        max-width: 100vw;
-        font-size: var(--fs-body);
-        padding: 0.4rem 0.5rem;
-        box-sizing: border-box;
-        min-width: 0;
-        width: 100%;
-    }
-    .submission-group,
-    .submission-level-title {
-        padding: 0 !important;
-    }
-    tr.student-info-row {
-        border-bottom: none;
-        border-bottom-right-radius: 0;
-        border-bottom-left-radius: 0;
-        margin-bottom: 0;
-        padding-bottom: 0;
-    }
-    tr.student-info-row td {
-        padding-left: 4px;
-    }
-    .data-table tbody tr.highlight-student-row td {
-        box-shadow: inset var(--border-accent) 0 0 var(--brass-500);
-    }
-    tr.progress-row {
-        border-top: none;
-        border-top-right-radius: 0;
-        border-top-left-radius: 0;
-        padding-top: 0;
-        padding-bottom: var(--space-2);
-        margin-bottom: var(--space-4);
-    }
-    tr.progress-row td {
-        border: none;
-        padding-top: 0;
-    }
-    .progress-bar-row {
-        padding: 0 0.7rem;
-    }
-
-    .teacher-dashboard .voyage-rail {
-        max-width: none;
-    }
-
-    .expand-btn {
-        width: 100%;
-        justify-content: center;
-        padding: 0.6rem var(--space-4);
-        margin-top: var(--space-2);
-        border-radius: var(--radius-md);
-    }
-
-    .submissions-detail {
-        overflow-x: visible;
-        margin-top: var(--space-4);
-        padding: var(--space-3);
-        background: var(--page-white);
-        border-radius: 0;
-    }
-
-    .submission-level-title {
-        margin-bottom: var(--space-2);
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-2);
-        align-items: flex-start;
-    }
-
-    .level-status-select {
-        width: fit-content;
-        max-width: 100vw;
-        box-sizing: border-box;
-        min-width: 0;
-        margin-left: 0;
-        margin-right: 0;
-    }
-
-    .submission-qa p, .book-title p {
-        margin: 0.4rem 0;
-        line-height: 1.35;
-    }
-
-    .submission-answer {
-        margin-bottom: var(--space-3);
-        padding-left: var(--space-2);
-        border-left: var(--border-accent) solid rgba(196, 151, 58, 0.4);
-    }
-}
-
-/* ── Mobile: Compact save buttons ───────────────────────────── */
-@media (max-width: 600px) {
-    td[data-label="Toiminnot"] {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: var(--space-1);
-        white-space: normal;
-        text-align: left;
-    }
-
-    .row-actions {
-        justify-content: flex-start;
-    }
-
-    .cancel-button {
-        margin-left: 0 !important;
-    }
-}
 
 /* ── Mobile: Compact Book list ───────────────────────────── */
 @media (max-width: 740px) {
@@ -1247,9 +1322,12 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
         gap: var(--space-2);
         padding: var(--space-2);
         border: none;
-        border-top: var(--border-hairline) solid rgba(196, 151, 58, 0.45);
         border-radius: 0;
         color: var(--ink-900);
+    }
+
+    .mobile-book-item:nth-child(odd) {
+        background: var(--parchment-200);
     }
 
     .mobile-book-cover {
@@ -1405,7 +1483,6 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
     padding: var(--space-2) 0.65rem;
     background: rgba(253, 246, 227, 0.75);
     border: none;
-    border-left: var(--border-frame) solid rgba(196, 151, 58, 0.45);
     border-radius: 0;
 }
 
@@ -1426,11 +1503,6 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
     padding: var(--space-1) 0;
     font-size: var(--fs-body-sm);
     color: var(--ink-900);
-    border-top: var(--border-hairline) solid rgba(196, 151, 58, 0.15);
-}
-
-.node-row:first-of-type {
-    border-top: none;
 }
 
 .node-row-index {
@@ -1539,7 +1611,6 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
     padding: var(--space-4) 0 var(--space-4) 1.15rem;
     background: rgba(253, 246, 227, 0.72);
     border: none;
-    border-left: var(--border-frame) solid rgba(196, 151, 58, 0.45);
     border-radius: 0;
 }
 
@@ -1570,17 +1641,6 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
     align-items: flex-start;
     gap: 0.7rem;
     padding: 0.45rem 0;
-    border-top: var(--border-hairline) solid rgba(196, 151, 58, 0.15);
-}
-
-.status-legend-item:first-child {
-    border-top: none;
-}
-
-/* The swatch must not stretch or shrink with the text beside it. */
-.teacher-dashboard .status-legend-item > .voyage-rail {
-    flex: 0 0 auto;
-    margin-top: 0.1rem;
 }
 
 /* One book row reused as a swatch: just the numbered badge, no title column. */
@@ -1621,41 +1681,45 @@ td[data-label="Toiminnot"] .pwd-reset-widget {
 /* --- Kirjat: the library's list and the class's own, one tab each --------- */
 
 .book-tabs {
-    display: flex;
+    display: inline-flex;
+    flex-wrap: wrap;
     gap: var(--space-1);
-    margin: 0 0 0.9rem;
-    border-bottom: var(--border-hairline) solid rgba(196, 151, 58, 0.4);
+    margin: 0 0 var(--space-5);
+    padding: var(--space-1);
+    background: var(--parchment-200);
 }
 
+/* A segmented switch: the list on screen is the navy segment. */
 .book-tab {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    margin-bottom: -1px;
     padding: var(--space-2) var(--space-4);
     min-height: 34px;
     background: transparent;
-    border: var(--border-hairline) solid transparent;
-    border-bottom: none;
-    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    border: 0;
+    border-radius: var(--radius-md);
     color: var(--ink-700);
     font-family: var(--font-body);
     font-size: var(--fs-body-sm);
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    font-weight: 800;
     cursor: pointer;
 }
 
 .book-tab:hover {
     color: var(--ink-900);
-    background: rgba(196, 151, 58, 0.08);
+    background: rgba(196, 151, 58, 0.14);
 }
 
-.book-tab--active {
-    background: rgba(253, 246, 227, 0.85);
-    border-color: rgba(196, 151, 58, 0.4);
-    color: var(--navy-700);
-    font-weight: 800;
+.book-tab--active,
+.book-tab--active:hover {
+    background: var(--navy-700);
+    color: var(--parchment-000);
+}
+
+.book-tab--active .book-tab-count {
+    background: var(--book-sun);
+    color: var(--navy-800);
 }
 
 .book-tab-count {

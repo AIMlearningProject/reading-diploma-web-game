@@ -11,9 +11,18 @@ import siteBoat from '../assets/siteBoat.png'
 import './TeacherDashboard.css'
 import { BooksProvider } from '../contexts/BooksContext'
 
+// The teacher's three jobs, one view each. The class comes first: it is what a
+// teacher opens the page for, and it holds the answers waiting to be marked.
+const VIEWS = [
+    { key: 'class', label: 'Luokka', title: 'Luokka' },
+    { key: 'books', label: 'Kirjat', title: 'Kirjat' },
+    { key: 'profile', label: 'Oma profiili', title: 'Oma profiili' }
+]
+
 function TeacherDashboard() {
     const { user, logout } = useAuth()
     const navigate = useNavigate()
+    const [view, setView] = useState('class')
     const [showTransferPopup, setShowTransferPopup] = useState(false)
     const [showAccountDeletionPopup, setShowAccountDeletionPopup] = useState(false)
 
@@ -22,22 +31,48 @@ function TeacherDashboard() {
         navigate('/')
     }
 
+    const current = VIEWS.find(v => v.key === view)
+
     return (
         <div className="dashboard teacher-dashboard" style={{ '--page-art': `url(${homeBG})` }}>
-            <header className="dashboard-header">
-                <h1>
-                    <img className="dashboard-header-boat" src={siteBoat} alt="" width="75" height="73" />
-                    <span>Opettajan hallintapaneeli</span>
-                </h1>
-                <div className="header-right">
-                    <span>Tervetuloa, {user?.name || user?.email}</span>
+            <aside className="td-rail">
+                <div className="td-rail-brand">
+                    <img className="td-rail-boat" src={siteBoat} alt="" width="75" height="73" />
+                    <span>
+                        <strong>Lukudiplomi</strong>
+                        <small>Opettajan työpöytä</small>
+                    </span>
+                </div>
+                <nav className="td-rail-nav" aria-label="Opettajan näkymät">
+                    {VIEWS.map(v => (
+                        <button
+                            key={v.key}
+                            type="button"
+                            className={`td-rail-link${view === v.key ? ' td-rail-link--active' : ''}`}
+                            aria-current={view === v.key ? 'page' : undefined}
+                            onClick={() => {
+                                setView(v.key)
+                                window.scrollTo(0, 0)
+                            }}
+                        >
+                            {v.label}
+                        </button>
+                    ))}
+                </nav>
+                <div className="td-rail-foot">
+                    <span className="td-rail-user">{user?.name || user?.email}</span>
                     <button className="logout-button" onClick={handleLogout}>
                         Kirjaudu ulos
                     </button>
                 </div>
-            </header>
+            </aside>
 
-            <div className="dashboard-content">
+            <main className="td-main">
+                <header className="td-main-head">
+                    <h1>{current.title}</h1>
+                    {view === 'class' && <p>Tervetuloa, {user?.name || user?.email}.</p>}
+                </header>
+
                 <AccountDeletionPopup
                     open={showAccountDeletionPopup}
                     onClose={() => setShowAccountDeletionPopup(false)}
@@ -47,15 +82,20 @@ function TeacherDashboard() {
                     open={showTransferPopup}
                     onClose={() => setShowTransferPopup(false)}
                 />
-                <TeacherProfileCard
-                    setShowTransferPopup={setShowTransferPopup}
-                    setShowAccountDeletionPopup={setShowAccountDeletionPopup}
-                />
+
+                {/* The books stay loaded across the views: the class view shows the
+                    titles of the books a pupil has read. */}
                 <BooksProvider>
-                    <StudentManager />
-                    <BookManager />
+                    {view === 'class' && <StudentManager />}
+                    {view === 'books' && <BookManager />}
                 </BooksProvider>
-            </div>
+                {view === 'profile' && (
+                    <TeacherProfileCard
+                        setShowTransferPopup={setShowTransferPopup}
+                        setShowAccountDeletionPopup={setShowAccountDeletionPopup}
+                    />
+                )}
+            </main>
         </div>
     )
 }

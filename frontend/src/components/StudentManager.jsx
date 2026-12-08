@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useContext } from 'react'
+import { useState, useEffect, useContext } from 'react'
 import BooksContext from '../contexts/BooksContext'
-import InfoButton from './InfoButton'
 import InviteSection from './InviteSection'
 import StatusLegend from './StatusLegend'
 import { CONTINENTS as LEVELS } from '../constants/continents'
+import { LEVEL_STATUS, LEVEL_STATUS_LABEL } from '../constants/levelStatus'
 import {
     createStudent,
     deleteStudent,
@@ -18,7 +18,6 @@ import {
 } from '../services/api'
 
 
-const INFO_LEVEL_STATUS = 'Suorittamatta: Oppilaan täytyy lukea kirja loppuun tällä tasolla ja vastata avoimiin kysymyksiin suorittaakseen tason.\n\n Suoritettu: Oppilas on lukenut kirjan loppuun ja vastannut avoimiin kysymyksiin tällä tasolla.\n\n Hylätty: Opettaja on tarkistanut ja EI hyväksynyt tasolla annettuja vastauksia. Oppilas voi suorittaa tason uudestaan.\n\n Hyväksytty: Opettaja on tarkistanut ja hyväksynyt tasolla annetut, luettuun kirjaan liittyvät vastaukset.'
 
 function StudentManager() {
     const [students, setStudents] = useState([])
@@ -39,8 +38,7 @@ function StudentManager() {
     const [expandedId, setExpandedId] = useState(null)
     const [loadingSubs, setLoadingSubs] = useState(false)
 
-    // CSS hover for student rows
-    const [hoveredStudentId, setHoveredStudentId] = useState(null);
+    const [adding, setAdding] = useState(false)
 
     const { books } = useContext(BooksContext)
 
@@ -82,6 +80,7 @@ function StudentManager() {
             setName('')
             setPassword('')
             setEmail('')
+            setAdding(false)
             fetchStudents()
         } catch (err) {
             setError(err?.message || 'Yhteysvirhe')
@@ -166,6 +165,16 @@ function StudentManager() {
         }
     }
 
+    // Opens a pupil (never closes one) and brings a level of theirs into view:
+    // the review queue and the roster's continent squares both lead here.
+    const openStudent = async (studentId, level) => {
+        if (expandedId !== studentId) await handleToggleSubmissions(studentId)
+        requestAnimationFrame(() => {
+            const target = document.getElementById(level ? `td-level-${studentId}-${level}` : `td-student-${studentId}`)
+            target?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        })
+    }
+
     const handleLevelStatusChange = async (studentId, level, newStatus) => {
         const updatedEntry = await updateSubmissionStatus(level, studentId, newStatus)
         setProgressMap(prev => {
@@ -178,352 +187,414 @@ function StudentManager() {
         })
     }
 
+    const stateOf = (studentId, level) =>
+        (progressMap[studentId] || []).find(p => p.level === level)?.level_status || 'incomplete'
+
+    // Every continent a pupil has finished and sent in, waiting for the
+    // teacher's mark. This is the teacher's to-do list, so it leads the page.
+    const reviewQueue = students.flatMap(s =>
+        LEVELS
+            .filter(({ level }) => stateOf(s.id, level) === 'complete')
+            .map(continent => ({ student: s, ...continent }))
+    )
+    const countState = (state) =>
+        students.reduce((n, s) => n + LEVELS.filter(({ level }) => stateOf(s.id, level) === state).length, 0)
+
+    const pencil = (
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" width="13" height="13">
+            <path d="M9.5 1.5L12.5 4.5L4.5 12.5H1.5V9.5L9.5 1.5Z" />
+            <path d="M7.5 3.5L10.5 6.5" />
+        </svg>
+    )
+
+    const chevron = (open) => (
+        <svg
+            className={`expand-chevron ${open ? 'expand-chevron--open' : ''}`}
+            viewBox="0 0 12 12" width="12" height="12"
+            fill="none" stroke="currentColor" strokeWidth="2"
+            strokeLinecap="round" strokeLinejoin="round"
+        >
+            <path d="M3 4.5L6 7.5L9 4.5" />
+        </svg>
+    )
+
+    const closeEdits = () => {
+        setEditingId(null)
+        setEditEmailId(null)
+        setResetPwdId(null)
+    }
+
     return (
-        <div className="dashboard-section">
-            <h2>Oppilaat {students.length > 0 && <span className="student-count">{students.length}</span>}</h2>
-            <InviteSection />
-            {students.length > 0 && <StatusLegend />}
-            {students.length > 0 ? (
-                <table className="data-table roster-table">
-                    <thead>
-                        <tr>
-                            <th>Nimi</th>
-                            <th>Luokka-aste</th>
-                            <th>Sähköposti</th>
-                            <th>Toiminnot</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {students.map((s) => {
-                            const progress = progressMap[s.id] || []
-                            const submissions = submissionsMap[s.id]
-                            const isExpanded = expandedId === s.id
-                            // The rail is one object, so the states it holds are also said in
-                            // words underneath it -- a status is never colour alone.
-                            const stateCounts = {}
-                            for (const { level } of LEVELS) {
-                                const state = progress.find(p => p.level === level)?.level_status || 'incomplete'
-                                stateCounts[state] = (stateCounts[state] || 0) + 1
-                            }
-                            const railSummary = [['complete', 'Suoritettu'], ['reviewed', 'Hyväksytty'], ['resubmit', 'Hylätty']]
-                                .filter(([key]) => stateCounts[key])
-                                .map(([key, label]) => `${label} ${stateCounts[key]}`)
-                                .join(' · ')
-                            return (
-                                <React.Fragment key={s.id}>
-                                    <tr
-                                        className={`
-                                            ${resetPwdId === s.id ? 'editing-row lock-row' : (editingId === s.id || editEmailId === s.id ? 'editing-row' : '')}
-                                            ${hoveredStudentId === s.id && !isExpanded ? 'highlight-student-row' : ''}
-                                            student-info-row
-                                        `}
-                                        onMouseEnter={() => setHoveredStudentId(s.id)}
-                                        onMouseLeave={() => setHoveredStudentId(null)}
-                                    >
-                                        <td data-label="Nimi">
-                                            {editingId === s.id ? (
-                                                <input
-                                                    className="inline-edit-input"
-                                                    value={editName}
-                                                    onChange={(e) => setEditName(e.target.value)}
-                                                    autoFocus
-                                                />
-                                            ) : (
-                                                <>
-                                                    {s.name}
-                                                    <button
-                                                        className="icon-btn--edit"
-                                                        onClick={() => { setEditingId(s.id); setEditName(s.name); setResetPwdId(null); setEditEmailId(null) }}
-                                                        title="Muokkaa nimeä"
-                                                    >
-                                                        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" width="13" height="13">
-                                                            <path d="M9.5 1.5L12.5 4.5L4.5 12.5H1.5V9.5L9.5 1.5Z" />
-                                                            <path d="M7.5 3.5L10.5 6.5" />
-                                                        </svg>
-                                                    </button>
-                                                </>
-                                            )}
-                                        </td>
-                                        <td data-label="Luokka-aste">
+        <div className="td-class">
+            {/* The class at a glance: three counts, each a block of its own colour. */}
+            <div className="td-stats">
+                <div className={`td-stat td-stat--complete${reviewQueue.length > 0 ? ' td-stat--due' : ''}`}>
+                    <strong>{reviewQueue.length}</strong>
+                    <span>odottaa tarkistusta</span>
+                </div>
+                <div className="td-stat td-stat--resubmit">
+                    <strong>{countState('resubmit')}</strong>
+                    <span>palautettu korjattavaksi</span>
+                </div>
+                <div className="td-stat td-stat--reviewed">
+                    <strong>{countState('reviewed')}<small> / {students.length * LEVELS.length}</small></strong>
+                    <span>mannerta hyväksytty</span>
+                </div>
+            </div>
+
+            {reviewQueue.length > 0 && (
+                <section className="dashboard-section td-queue" aria-labelledby="td-queue-title">
+                    <h2 id="td-queue-title">Odottaa tarkistustasi</h2>
+                    <ul className="td-queue-list">
+                        {reviewQueue.map(({ student, level, name: continent }) => (
+                            <li key={`${student.id}-${level}`} className="td-queue-item">
+                                <span className="td-queue-who">{student.name}</span>
+                                <span className="td-queue-what">Taso {level} · {continent}</span>
+                                <button className="add-button" onClick={() => openStudent(student.id, level)}>
+                                    Tarkista
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+
+            <section className="dashboard-section td-roster-section" aria-labelledby="td-roster-title">
+                <div className="td-section-head">
+                    <h2 id="td-roster-title">Oppilaat {students.length > 0 && <span className="student-count">{students.length}</span>}</h2>
+                </div>
+
+                <div className="td-tools">
+                    <InviteSection />
+                    <button
+                        type="button"
+                        className="expand-btn"
+                        onClick={() => setAdding(a => !a)}
+                        aria-expanded={adding}
+                    >
+                        Lisää oppilas käsin
+                        {chevron(adding)}
+                    </button>
+                    {students.length > 0 && <StatusLegend />}
+                </div>
+
+                {adding && (
+                    <form className="add-form td-add-student" onSubmit={handleAdd}>
+                        <div className="form-group">
+                            <label htmlFor="td-new-name">
+                                Nimi
+                                <span className="section-error">*</span>
+                            </label>
+                            <input
+                                id="td-new-name"
+                                type="text"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                required
+                                minLength={3}
+                                autoFocus
+                            />
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="td-new-password">
+                                Salasana
+                                <span className="section-error">*</span>
+                            </label>
+                            <input
+                                id="td-new-password"
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                                minLength={3}
+                            />
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="td-new-email">Sähköposti</label>
+                            <input
+                                id="td-new-email"
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                            />
+                        </div>
+                        <button type="submit" className="add-button">Lisää oppilas</button>
+                    </form>
+                )}
+                {error && <p className="section-error">{error}</p>}
+
+                {students.length > 0 ? (
+                    <div className="td-roster">
+                        <div className="td-roster-head" aria-hidden="true">
+                            <span>Oppilas</span>
+                            <span>Luokka-aste</span>
+                            <span className="td-cells td-cells--head">
+                                {LEVELS.map(({ level, name: levelName }) => (
+                                    <span key={level} title={levelName}>{level}</span>
+                                ))}
+                            </span>
+                            <span />
+                        </div>
+                        <ul className="td-roster-list">
+                            {students.map((s) => {
+                                const progress = progressMap[s.id] || []
+                                const submissions = submissionsMap[s.id]
+                                const isExpanded = expandedId === s.id
+                                // The squares are colour, so the states they hold are
+                                // also said in words under the name.
+                                const stateCounts = {}
+                                for (const { level } of LEVELS) {
+                                    const state = stateOf(s.id, level)
+                                    stateCounts[state] = (stateCounts[state] || 0) + 1
+                                }
+                                const railSummary = ['complete', 'reviewed', 'resubmit']
+                                    .filter(key => stateCounts[key])
+                                    .map(key => `${LEVEL_STATUS_LABEL[key]} ${stateCounts[key]}`)
+                                    .join(' · ')
+                                return (
+                                    <li key={s.id} id={`td-student-${s.id}`} className={`td-student${isExpanded ? ' td-student--open' : ''}`}>
+                                        <div className="td-student-row">
+                                            <button
+                                                type="button"
+                                                className="td-student-name"
+                                                onClick={() => { closeEdits(); handleToggleSubmissions(s.id) }}
+                                                aria-expanded={isExpanded}
+                                            >
+                                                <strong>{s.name}</strong>
+                                                <span>{railSummary || 'Ei suorituksia vielä'}</span>
+                                            </button>
                                             <select
                                                 className="grade-select"
                                                 value={s.grade ?? 1}
                                                 onChange={(e) => handleGradeChange(s.id, Number(e.target.value))}
                                                 title="Luokka-aste ratkaisee, minkä lukudiplomin kirjalistan oppilas näkee"
+                                                aria-label={`${s.name}: luokka-aste`}
                                             >
                                                 {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(g => (
                                                     <option key={g} value={g}>{g}. luokka</option>
                                                 ))}
                                             </select>
-                                        </td>
-                                        <td data-label="Sähköposti">
-                                            {editEmailId === s.id ? (
-                                                <>
-                                                    <input
-                                                        className="inline-edit-input"
-                                                        type="email"
-                                                        value={editEmail}
-                                                        onChange={(e) => { setEditEmail(e.target.value); setEditEmailError('') }}
-                                                        autoFocus
-                                                    />
-                                                    {editEmailError && <span className="section-error" style={{ fontSize: '0.8rem' }}>{editEmailError}</span>}
-                                                </>
-                                            ) : (
-                                                <>
-                                                    {s.email
-                                                        ? <>
-                                                            <span className="gmail-g">G</span>
-                                                            {/* A break point after the @, so a narrow card wraps the
-                                                                address at the domain rather than under the pencil. */}
-                                                            <span className="roster-email">{s.email.slice(0, s.email.indexOf('@') + 1)}<wbr />{s.email.slice(s.email.indexOf('@') + 1)}</span>
-                                                        </>
-                                                        : <span className="gmail-empty">—</span>}
-                                                    <button
-                                                        className="icon-btn--edit"
-                                                        onClick={() => { setEditEmailId(s.id); setEditEmail(s.email || ''); setEditingId(null); setResetPwdId(null) }}
-                                                        title="Muokkaa sähköpostia"
-                                                    >
-                                                        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" width="13" height="13">
-                                                            <path d="M9.5 1.5L12.5 4.5L4.5 12.5H1.5V9.5L9.5 1.5Z" />
-                                                            <path d="M7.5 3.5L10.5 6.5" />
-                                                        </svg>
-                                                    </button>
-                                                </>
-                                            )}
-                                        </td>
-                                        <td data-label="Toiminnot">
-                                            {editingId === s.id ? (
-                                                <>
-                                                    <button className="add-button" style={{ padding: '0.35rem 0.75rem', alignSelf: 'unset', fontSize: '0.85rem' }} onClick={() => handleEditSave(s.id)}>Tallenna</button>
-                                                    <button className="cancel-button" style={{ padding: '0.35rem 0.75rem', fontSize: '0.85rem', marginLeft: '0.5rem' }} onClick={() => setEditingId(null)}>Peruuta</button>
-                                                </>
-                                            ) : editEmailId === s.id ? (
-                                                <>
-                                                    <button className="add-button" style={{ padding: '0.35rem 0.75rem', alignSelf: 'unset', fontSize: '0.85rem' }} onClick={() => handleEmailSave(s.id)}>Tallenna</button>
-                                                    <button className="cancel-button" style={{ padding: '0.35rem 0.75rem', fontSize: '0.85rem', marginLeft: '0.5rem' }} onClick={() => { setEditEmailId(null); setEditEmailError('') }}>Peruuta</button>
-                                                </>
-                                            ) : resetPwdId === s.id ? (
-                                                <div className="pwd-reset-widget">
-                                                    <input
-                                                        className="pwd-reset-input"
-                                                        type="password"
-                                                        placeholder="Uusi salasana"
-                                                        value={resetPwd}
-                                                        onChange={(e) => { setResetPwd(e.target.value); setResetPwdError('') }}
-                                                        autoFocus
-                                                    />
-                                                    {resetPwdError && <span className="pwd-reset-error">{resetPwdError}</span>}
-                                                    <div className="pwd-reset-actions">
-                                                        <button className="pwd-save-btn" onClick={() => handlePasswordReset(s.id)}>Tallenna</button>
-                                                        <button className="cancel-button" onClick={() => { setResetPwdId(null); setResetPwd(''); setResetPwdError('') }}>Peruuta</button>
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <div className="row-actions">
-                                                    <button
-                                                        className="icon-btn icon-btn--lock"
-                                                        onClick={() => { setResetPwdId(s.id); setResetPwd(''); setResetPwdError(''); setEditingId(null); setEditEmailId(null) }}
-                                                        title="Vaihda salasana"
-                                                    >
-                                                        <svg viewBox="0 0 18 22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" width="15" height="18">
-                                                            <rect x="1" y="9" width="16" height="12" rx="1.5" />
-                                                            <path d="M4.5 9V7A4.5 4 0 0 1 13.5 7V9" />
-                                                            <circle cx="9" cy="15" r="1.8" fill="currentColor" stroke="none" />
-                                                            <path d="M8.1 16.5 L8.1 18.5 L9.9 18.5 L9.9 16.5" fill="currentColor" stroke="none" />
-                                                        </svg>
-                                                    </button>
-                                                    <button
-                                                        className="delete-button"
-                                                        onClick={() => handleDelete(s.id, s.name)}
-                                                    >
-                                                        Poista
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </td>
-                                    </tr>
-                                    {/* Progress row */}
-                                    <tr
-                                        className={`progress-row ${hoveredStudentId === s.id && !isExpanded ? 'highlight-student-row' : ''}`}
-                                        onMouseEnter={() => setHoveredStudentId(s.id)}
-                                        onMouseLeave={() => setHoveredStudentId(null)}
-                                    >
-                                        {/* Four columns in the header, so four here -- at three the
-                                            hover tint and the brass bar stopped short of the last one. */}
-                                        <td colSpan={4}>
-                                            <div className="progress-bar-row">
-                                                {/* One route across eight continents, drawn as one object
-                                                    rather than eight separate badges. */}
-                                                <div className="voyage">
-                                                    <div className="voyage-rail">
-                                                        {LEVELS.map(({ level, name: levelName }) => {
-                                                            const entry = progress.find(p => p.level === level)
-                                                            const status = entry?.level_status || 'incomplete'
-                                                            const nodes = entry?.nodes || []
-                                                            const booksDone = nodes.filter(n => n.current_progress >= 100).length
-                                                            const booksHint = nodes.length > 0 ? ` — ${booksDone}/${nodes.length} kirjaa luettu` : ''
-                                                            return (
-                                                                <span
-                                                                    key={level}
-                                                                    className={`voyage-leg voyage-leg--${status}`}
-                                                                    title={`${levelName}${booksHint}${status === 'complete' || status === 'reviewed' ? ' ✓' : ''}`}
+                                            <div className="td-cells">
+                                                {LEVELS.map(({ level, name: levelName }) => {
+                                                    const entry = progress.find(p => p.level === level)
+                                                    const status = entry?.level_status || 'incomplete'
+                                                    const isStarted = status === 'incomplete' && (entry?.current_progress ?? 0) > 0
+                                                    const nodes = entry?.nodes || []
+                                                    const booksDone = nodes.filter(n => n.current_progress >= 100).length
+                                                    const booksHint = nodes.length > 0 ? `, ${booksDone}/${nodes.length} kirjaa luettu` : ''
+                                                    const label = `${levelName}: ${LEVEL_STATUS_LABEL[status]}${booksHint}`
+                                                    return (
+                                                        <button
+                                                            key={level}
+                                                            type="button"
+                                                            className={`td-cell td-cell--${status}${isStarted ? ' td-cell--started' : ''}`}
+                                                            title={label}
+                                                            aria-label={`${s.name}, ${label}`}
+                                                            onClick={() => openStudent(s.id, level)}
+                                                        >
+                                                            {level}
+                                                        </button>
+                                                    )
+                                                })}
+                                            </div>
+                                            <button
+                                                type="button"
+                                                className="expand-btn td-student-toggle"
+                                                onClick={() => { closeEdits(); handleToggleSubmissions(s.id) }}
+                                                aria-expanded={isExpanded}
+                                            >
+                                                {isExpanded ? 'Sulje' : 'Avaa'}
+                                                {chevron(isExpanded)}
+                                            </button>
+                                        </div>
+
+                                        {isExpanded && (
+                                            <div className="td-detail">
+                                                {/* The pupil's account. Editing one value closes the others. */}
+                                                <div className="td-account">
+                                                    <div className="td-account-field">
+                                                        <span className="td-label">Nimi</span>
+                                                        {editingId === s.id ? (
+                                                            <span className="td-account-edit">
+                                                                <input
+                                                                    className="inline-edit-input"
+                                                                    value={editName}
+                                                                    onChange={(e) => setEditName(e.target.value)}
+                                                                    aria-label="Uusi nimi"
+                                                                    autoFocus
+                                                                />
+                                                                <button className="add-button" onClick={() => handleEditSave(s.id)}>Tallenna</button>
+                                                                <button className="cancel-button" onClick={() => setEditingId(null)}>Peruuta</button>
+                                                            </span>
+                                                        ) : (
+                                                            <span className="td-account-value">
+                                                                {s.name}
+                                                                <button
+                                                                    className="icon-btn--edit"
+                                                                    onClick={() => { closeEdits(); setEditingId(s.id); setEditName(s.name) }}
+                                                                    title="Muokkaa nimeä"
+                                                                    aria-label="Muokkaa nimeä"
                                                                 >
-                                                                    {level}
-                                                                </span>
+                                                                    {pencil}
+                                                                </button>
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div className="td-account-field">
+                                                        <span className="td-label">Sähköposti</span>
+                                                        {editEmailId === s.id ? (
+                                                            <span className="td-account-edit">
+                                                                <input
+                                                                    className="inline-edit-input"
+                                                                    type="email"
+                                                                    value={editEmail}
+                                                                    onChange={(e) => { setEditEmail(e.target.value); setEditEmailError('') }}
+                                                                    aria-label="Uusi sähköposti"
+                                                                    autoFocus
+                                                                />
+                                                                <button className="add-button" onClick={() => handleEmailSave(s.id)}>Tallenna</button>
+                                                                <button className="cancel-button" onClick={() => { setEditEmailId(null); setEditEmailError('') }}>Peruuta</button>
+                                                                {editEmailError && <span className="section-error">{editEmailError}</span>}
+                                                            </span>
+                                                        ) : (
+                                                            <span className="td-account-value">
+                                                                {s.email
+                                                                    ? <span className="roster-email">{s.email.slice(0, s.email.indexOf('@') + 1)}<wbr />{s.email.slice(s.email.indexOf('@') + 1)}</span>
+                                                                    : <span className="gmail-empty">Ei sähköpostia</span>}
+                                                                <button
+                                                                    className="icon-btn--edit"
+                                                                    onClick={() => { closeEdits(); setEditEmailId(s.id); setEditEmail(s.email || '') }}
+                                                                    title="Muokkaa sähköpostia"
+                                                                    aria-label="Muokkaa sähköpostia"
+                                                                >
+                                                                    {pencil}
+                                                                </button>
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div className="td-account-field">
+                                                        <span className="td-label">Salasana</span>
+                                                        {resetPwdId === s.id ? (
+                                                            <span className="td-account-edit">
+                                                                <input
+                                                                    className="inline-edit-input"
+                                                                    type="password"
+                                                                    placeholder="Uusi salasana"
+                                                                    value={resetPwd}
+                                                                    onChange={(e) => { setResetPwd(e.target.value); setResetPwdError('') }}
+                                                                    aria-label="Uusi salasana"
+                                                                    autoFocus
+                                                                />
+                                                                <button className="add-button" onClick={() => handlePasswordReset(s.id)}>Tallenna</button>
+                                                                <button className="cancel-button" onClick={() => { setResetPwdId(null); setResetPwd(''); setResetPwdError('') }}>Peruuta</button>
+                                                                {resetPwdError && <span className="section-error">{resetPwdError}</span>}
+                                                            </span>
+                                                        ) : (
+                                                            <span className="td-account-value">
+                                                                <button
+                                                                    className="cancel-button"
+                                                                    onClick={() => { closeEdits(); setResetPwdId(s.id); setResetPwd(''); setResetPwdError('') }}
+                                                                >
+                                                                    Vaihda salasana
+                                                                </button>
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <button className="delete-button td-account-delete" onClick={() => handleDelete(s.id, s.name)}>
+                                                        Poista oppilas
+                                                    </button>
+                                                </div>
+
+                                                {loadingSubs && !submissions ? (
+                                                    <p className="empty-message">Ladataan...</p>
+                                                ) : progress.length > 0 ? (
+                                                    <div className="td-levels">
+                                                        {LEVELS.map(({ level, name: levelName }) => {
+                                                            const progressEntry = progress.find(p => p.level === level)
+                                                            if (!progressEntry) return null
+                                                            const sub = (submissions || []).find(sb => sb.completedLevel === progressEntry.id)
+                                                            const status = progressEntry.level_status || 'incomplete'
+                                                            // One book per stop on the continent's route. The teacher
+                                                            // marks the whole continent, so they need to see which
+                                                            // stops have been read and which have not.
+                                                            const nodes = progressEntry.nodes || []
+                                                            const booksDone = nodes.filter(n => n.current_progress >= 100).length
+                                                            return (
+                                                                <article key={level} id={`td-level-${s.id}-${level}`} className={`td-level td-level--${status}`}>
+                                                                    <header className="td-level-head">
+                                                                        <h3>
+                                                                            <span className={`td-cell td-cell--${status} td-cell--marker`} aria-hidden="true">{level}</span>
+                                                                            {levelName}
+                                                                        </h3>
+                                                                        <select
+                                                                            className={`level-status-select status-${status}`}
+                                                                            value={status}
+                                                                            onChange={e => handleLevelStatusChange(s.id, level, e.target.value)}
+                                                                            aria-label={`${levelName}: tila`}
+                                                                        >
+                                                                            {LEVEL_STATUS.map(({ status: value, label }) => (
+                                                                                <option key={value} value={value}>{label}</option>
+                                                                            ))}
+                                                                        </select>
+                                                                    </header>
+
+                                                                    {nodes.length > 0 && (
+                                                                        <div className="node-list">
+                                                                            <div className="node-list-header">
+                                                                                Kirjat: {booksDone}/{nodes.length} luettu
+                                                                            </div>
+                                                                            {nodes.map(node => {
+                                                                                const pct = node.current_progress || 0
+                                                                                const isDone = pct >= 100
+                                                                                const isStarted = pct > 0 || !!node.book
+                                                                                const book = books.find(b => b?.id === node.book)
+                                                                                const title = node.book_title || book?.title
+                                                                                const state = isDone ? 'done' : (isStarted ? 'started' : 'empty')
+                                                                                return (
+                                                                                    <div key={node.node_index} className={`node-row node-row--${state}`}>
+                                                                                        <span className="node-row-index">{node.node_index}</span>
+                                                                                        <span className="node-row-title">
+                                                                                            {title || <em>Ei kirjaa valittuna</em>}
+                                                                                        </span>
+                                                                                        <span className="node-row-pct">
+                                                                                            {isDone ? 'Luettu' : `${pct} %`}
+                                                                                        </span>
+                                                                                    </div>
+                                                                                )
+                                                                            })}
+                                                                        </div>
+                                                                    )}
+
+                                                                    {sub ? (
+                                                                        <dl className="submission-qa">
+                                                                            {[1, 2, 3].map(n => (
+                                                                                <div key={n} className="submission-pair">
+                                                                                    <dt>{sub[`question${n}`]}</dt>
+                                                                                    <dd>{sub[`answer${n}`]}</dd>
+                                                                                </div>
+                                                                            ))}
+                                                                        </dl>
+                                                                    ) : (
+                                                                        <p className="submission-none">Ei palautusta tältä tasolta.</p>
+                                                                    )}
+                                                                </article>
                                                             )
                                                         })}
                                                     </div>
-                                                    <p className="voyage-summary">
-                                                        {railSummary || 'Ei suorituksia vielä'}
-                                                    </p>
-                                                </div>
-                                                <button
-                                                    className="expand-btn"
-                                                    onClick={() => handleToggleSubmissions(s.id)}
-                                                >
-                                                    {isExpanded ? 'Piilota edistyminen' : 'Näytä edistyminen'}
-                                                    <svg
-                                                        className={`expand-chevron ${isExpanded ? 'expand-chevron--open' : ''}`}
-                                                        viewBox="0 0 12 12" width="12" height="12"
-                                                        fill="none" stroke="currentColor" strokeWidth="2"
-                                                        strokeLinecap="round" strokeLinejoin="round"
-                                                    >
-                                                        <path d="M3 4.5L6 7.5L9 4.5" />
-                                                    </svg>
-                                                </button>
+                                                ) : (
+                                                    <p className="empty-message">Ei edistymistä vielä.</p>
+                                                )}
                                             </div>
-                                            {isExpanded && (
-                                                <div className="submissions-detail">
-                                                    {loadingSubs && !progress ? (
-                                                        <p className="empty-message">Ladataan...</p>
-                                                    ) : (progress && progress.length > 0 ? (
-                                                        LEVELS
-                                                            .map(({ level, name: levelName }) => {
-                                                                const progressEntry = progress.find(p => p.level === level)
-                                                                if (!progressEntry) return null; // Only show levels with progress entries
-                                                                const sub = (submissions || []).find(sb => sb.completedLevel === progressEntry?.id)
-                                                                const status = progressEntry?.level_status || 'incomplete'
-
-                                                                // One book per stop on the continent's route. The teacher
-                                                                // marks the whole continent, so they need to see which
-                                                                // stops have been read and which have not.
-                                                                const nodes = progressEntry.nodes || []
-                                                                const booksDone = nodes.filter(n => n.current_progress >= 100).length
-                                                                return (
-                                                                    <div key={level} className="submission-group">
-                                                                        <h4 className="submission-level-title" style={{ display: 'flex', gap: 12 }}>
-                                                                            <span>Taso {level} — {levelName}</span>
-                                                                            <div className="info-button-row">
-                                                                                <select
-                                                                                    className={`level-status-select status-${status}`}
-                                                                                    value={status}
-                                                                                    onChange={e => handleLevelStatusChange(s.id, level, e.target.value)}
-                                                                                >
-                                                                                    <option value="incomplete">Suorittamatta</option>
-                                                                                    <option value="complete">Suoritettu</option>
-                                                                                    <option value="resubmit">Hylätty</option>
-                                                                                    <option value="reviewed">Hyväksytty</option>
-                                                                                </select>
-                                                                                {level === 1 && <InfoButton textboxStyle={{ left: "-90px" }} info={INFO_LEVEL_STATUS} />}
-                                                                            </div>
-                                                                        </h4>
-
-                                                                        {nodes.length > 0 && (
-                                                                            <div className="node-list">
-                                                                                <div className="node-list-header">
-                                                                                    Kirjat: {booksDone}/{nodes.length} luettu
-                                                                                </div>
-                                                                                {nodes.map(node => {
-                                                                                    const pct = node.current_progress || 0
-                                                                                    const isDone = pct >= 100
-                                                                                    const isStarted = pct > 0 || !!node.book
-                                                                                    const book = books.find(b => b?.id === node.book)
-                                                                                    const title = node.book_title || book?.title
-                                                                                    const state = isDone ? 'done' : (isStarted ? 'started' : 'empty')
-                                                                                    return (
-                                                                                        <div key={node.node_index} className={`node-row node-row--${state}`}>
-                                                                                            <span className="node-row-index">{node.node_index}</span>
-                                                                                            <span className="node-row-title">
-                                                                                                {title || <em>Ei kirjaa valittuna</em>}
-                                                                                            </span>
-                                                                                            <span className="node-row-pct">
-                                                                                                {isDone ? 'Luettu' : `${pct} %`}
-                                                                                            </span>
-                                                                                        </div>
-                                                                                    )
-                                                                                })}
-                                                                            </div>
-                                                                        )}
-
-                                                                        {sub ? (
-                                                                            <div className="submission-qa">
-                                                                                <p><strong>K1:</strong> {sub.question1}</p>
-                                                                                <p className="submission-answer"><strong>V1:</strong> {sub.answer1}</p>
-                                                                                <p><strong>K2:</strong> {sub.question2}</p>
-                                                                                <p className="submission-answer"><strong>V2:</strong> {sub.answer2}</p>
-                                                                                <p><strong>K3:</strong> {sub.question3}</p>
-                                                                                <p className="submission-answer"><strong>V3:</strong> {sub.answer3}</p>
-                                                                            </div>
-                                                                        ) : (
-                                                                            <p className="submission-none">Ei palautusta tältä tasolta.</p>
-                                                                        )}
-                                                                    </div>
-                                                                )
-                                                            })
-                                                    ) : (
-                                                        <p className="empty-message">Ei edistymistä vielä.</p>
-                                                    ))}
-                                                </div>
-                                            )}
-                                        </td>
-                                    </tr>
-                                </React.Fragment>
-                            )
-                        })}
-                    </tbody>
-                </table>
-            ) : (
-                <p className="empty-message">Ei oppilaita vielä.</p>
-            )}
-
-            <form className="add-form" onSubmit={handleAdd}>
-                <div className="form-group">
-                    <label>
-                        Nimi
-                        <span className="section-error">*</span>
-                    </label>
-                    <input
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        required
-                        minLength={3}
-                    />
-                </div>
-                <div className="form-group">
-                    <label>
-                        Salasana
-                        <span className="section-error">*</span>
-                    </label>
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        required
-                        minLength={3}
-                    />
-                </div>
-                <div className="form-group">
-                    <label>Sähköposti</label>
-                    <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                    />
-                </div>
-                <button type="submit" className="add-button">Lisää oppilas</button>
-            </form>
-            {error && <p className="section-error">{error}</p>}
+                                        )}
+                                    </li>
+                                )
+                            })}
+                        </ul>
+                    </div>
+                ) : (
+                    <p className="empty-message">Ei oppilaita vielä. Kutsu oppilaat linkillä tai lisää heidät käsin.</p>
+                )}
+            </section>
         </div>
     )
 }

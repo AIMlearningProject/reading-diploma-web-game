@@ -19,6 +19,13 @@ const LEVEL_STATES = [
         text: 'Oppilas ei ole vielä lukenut kaikkia mantereen kirjoja ja vastannut kysymyksiin.'
     },
     {
+        status: 'incomplete',
+        started: true,
+        label: 'Suorittamatta, luku aloitettu',
+        who: 'Oppilas',
+        text: 'Oppilas on aloittanut mantereen kirjat mutta ei ole vielä vastannut kysymyksiin.'
+    },
+    {
         status: 'complete',
         label: 'Suoritettu',
         who: 'Oppilas',
@@ -71,14 +78,12 @@ export default function StatusLegend() {
                     <section className="status-legend-group">
                         <h3 className="status-legend-heading">Tason tila</h3>
                         <p className="status-legend-intro">
-                            Reittipalkin kahdeksan ruutua oppilaan nimen alla: yksi manner kutakin.
+                            Oppilaan rivin kahdeksan ruutua, yksi manner kutakin. Ruutua painamalla avaat mantereen.
                         </p>
                         <ul className="status-legend-list">
-                            {LEVEL_STATES.map(({ status, label, who, text }) => (
-                                <li key={status} className="status-legend-item">
-                                    <span className="voyage-rail voyage-rail--swatch" aria-hidden="true">
-                                        <span className={`voyage-leg voyage-leg--${status}`}>1</span>
-                                    </span>
+                            {LEVEL_STATES.map(({ status, started, label, who, text }) => (
+                                <li key={label} className="status-legend-item">
+                                    <span className={`td-cell td-cell--${status}${started ? ' td-cell--started' : ''} td-cell--marker`} aria-hidden="true">1</span>
                                     <div className="status-legend-text">
                                         <strong>{label}</strong>
                                         <span className="status-legend-who">{who}</span>

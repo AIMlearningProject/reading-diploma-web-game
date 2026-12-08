@@ -144,9 +144,7 @@ ${studentNames}`)) return
     }
 
     return (
-        <div className="dashboard-section">
-            <h2>Kirjat</h2>
-
+        <div className="dashboard-section td-books">
             <div className="book-tabs" role="tablist">
                 <button
                     type="button"
