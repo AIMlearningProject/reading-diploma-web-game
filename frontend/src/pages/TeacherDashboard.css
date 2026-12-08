@@ -679,7 +679,6 @@ button.td-cell:hover {
     text-transform: uppercase;
 }
 
-.td-account-value,
 .td-account-edit {
     display: flex;
     flex-wrap: wrap;
@@ -688,6 +687,27 @@ button.td-cell:hover {
     min-height: 34px;
     color: var(--ink-900);
     font-weight: 700;
+}
+
+/* A value and its pencil run as one line of text, so a long name or e-mail
+ * that wraps keeps the pencil right after its last word. The pencil's 34px
+ * press area overhangs the line instead of making it taller. */
+.td-account-value {
+    display: block;
+    min-height: 34px;
+    padding-top: 0.35rem;
+    color: var(--ink-900);
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.td-account-value .icon-btn--edit {
+    margin: -0.5rem 0 -0.5rem var(--space-1);
+}
+
+.td-account-value .cancel-button {
+    margin-top: -0.35rem;
 }
 
 .td-account-edit .inline-edit-input {
