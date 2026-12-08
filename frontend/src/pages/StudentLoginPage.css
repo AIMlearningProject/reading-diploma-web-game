@@ -1,92 +1,130 @@
-/* ── Page Shell ──────────────────────────────────────────── */
-.student-login-page {
-    /* The ground is in ground.css. */
-    min-height: 100vh;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem 1.5rem;
-    position: relative;
-    overflow-x: hidden;
-    overflow-y: auto;
+/* The pupil's login and sign-up pages (StudentSignUpPage has no stylesheet of
+ * its own and uses this one, so the page a teacher's invite QR code opens looks
+ * the same). They stand in the harbour's sky like the welcome page; the layout
+ * is in scene.css. The sheets are drawn in ink (components/ink/ink.css).
+ *
+ * The unscoped rules at the end (.form-group, .back-button, .google-button)
+ * are shared with the teacher's login page and dashboard, which draw them
+ * straight. */
+
+/* ── Stage ───────────────────────────────────────────────── */
+.student-login-stage {
+    align-items: flex-start;
+    gap: var(--space-5);
 }
 
-/* ── Card ──────────────────────────────────────────────── */
-/* The pupil's way in, drawn in ink like the puzzle scene (components/ink/
- * ink.css). StudentSignUpPage has no stylesheet of its own and uses this one,
- * so the page a teacher's invite QR code opens is drawn the same way. */
+@media (max-width: 899px) {
+    .student-login-stage {
+        align-items: center;
+    }
+}
+
+.student-login-top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+}
+
+@media (max-width: 899px) {
+    .student-login-top {
+        flex-direction: column;
+        gap: var(--space-3);
+    }
+}
+
+.student-login-top .site-logo {
+    margin: 0;
+}
+
+/* ── Columns ─────────────────────────────────────────────── */
+/* The test accounts belong to the public test period (TEST_ACCOUNTS in
+ * StudentLoginPage.jsx). Beside the form where the sky is wide enough; on a
+ * narrower screen they come first, because below the form a tester would not
+ * know they are there. */
+.student-login-columns {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-6);
+    width: 100%;
+}
+
+@media (max-width: 1279px) {
+    .student-login-columns {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .student-login-page .student-login-test-card {
+        order: -1;
+    }
+}
+
+@media (min-width: 900px) and (max-width: 1279px) {
+    .student-login-columns {
+        align-items: flex-start;
+    }
+}
+
+/* ── Sheet ───────────────────────────────────────────────── */
+/* paper.css lays a parchment sheet under .student-login-card; here the ink
+ * outline and the dithered drop are its edge instead. */
 .student-login-card {
     --book-fill: var(--book-paper);
-    /* border-box: with the padding outside the width the card was 48px wider
-     * than a phone screen. 576px is what it measured on a desktop before. */
     box-sizing: border-box;
-    padding: clamp(2rem, 5vw, 2.75rem) clamp(1.5rem, 5vw, 2.75rem);
-    width: min(100%, 576px);
+    width: min(100%, 470px);
+    padding: clamp(1.75rem, 4vw, 2.5rem);
     position: relative;
-    z-index: 1;
     color: var(--ink-900);
     font-family: var(--font-body);
-    /* backwards, not both: see .dashboard-section in StudentDashboard.css. */
-    animation: cardRise 0.6s 0.12s cubic-bezier(0.34, 1.3, 0.64, 1) backwards;
+    animation: sceneRise 0.6s 0.12s cubic-bezier(0.34, 1.3, 0.64, 1) backwards;
 }
 
-/* paper.css lays the parchment sheet; here the ink outline and the dithered
- * drop are its edge instead. */
 .student-login-page .student-login-card {
     background: transparent;
-    border-radius: 26px;
+    border-radius: 28px;
     box-shadow: none;
 }
 
 .student-login-card::after {
-    transform: translate(calc(var(--book-drop) * 1.5), calc(var(--book-drop) * 1.75));
+    transform: translate(calc(var(--book-drop) * 1.3), calc(var(--book-drop) * 1.5));
 }
 
-/* ── Card Headings ───────────────────────────────────────── */
 .student-login-card h2 {
-    margin: 0 0 0.35rem;
-    color: var(--navy-700);
-    text-align: center;
+    margin: 0;
+    color: var(--ink-900);
     font-family: var(--font-body);
-    font-size: clamp(1.6rem, 4vw, 2rem);
+    font-size: clamp(1.9rem, 4vw, 2.4rem);
     font-weight: 900;
+    line-height: 1.1;
 }
 
 .student-login-card .subtitle {
+    margin: var(--space-2) 0 var(--space-6);
     color: var(--ink-700);
-    margin-top: 0.5rem;
-    margin-bottom: 1.75rem;
-    font-size: clamp(0.95rem, 2vw, 1.05rem);
+    font-size: 1.05rem;
     font-weight: 700;
-    text-align: center;
 }
 
-/* ── Test Accounts Card ──────────────────────────────────── */
-/* Only for the public test period, see TEST_ACCOUNTS in StudentLoginPage.jsx.
- * Beside the login card on a wide screen. On a narrow one it comes first,
- * because below the form a tester would not know it is there. */
-.student-login-columns {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 2rem;
-    width: 100%;
-}
-
+/* ── Test accounts ───────────────────────────────────────── */
+/* A second, smaller sheet on the deeper chip fill, so it reads as something
+ * beside the game rather than part of it. Each account is its own block of
+ * the paper fill; no rules between them. */
 .student-login-page .student-login-test-card {
+    --book-fill: var(--book-chip);
+    --book-drop: 8px;
     flex: none;
     width: min(100%, 360px);
-    padding: clamp(1.5rem, 4vw, 2rem);
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    animation-delay: 0.24s;
 }
 
 .student-login-test-card h2 {
-    font-size: clamp(1.3rem, 3vw, 1.5rem);
+    font-size: 1.35rem;
 }
 
 .student-login-test-card .subtitle {
-    margin-bottom: 1.1rem;
+    margin-bottom: var(--space-4);
+    font-size: 0.95rem;
 }
 
 .student-login-test-row {
@@ -109,21 +147,22 @@
 }
 
 .student-login-test-account {
-    margin-top: 0.9rem;
-    padding-top: 0.9rem;
-    border-top: 3px dotted rgba(58, 42, 16, 0.32);
+    margin-top: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: 14px;
+    background: var(--book-paper);
 }
 
 .student-login-test-note,
 .student-login-test-warning {
     margin: 0.35rem 0 0;
     color: var(--ink-700);
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-weight: 700;
 }
 
 .student-login-test-warning {
-    margin-top: 1.1rem;
+    margin-top: var(--space-4);
     color: var(--navy-700);
     font-weight: 800;
 }
@@ -135,8 +174,6 @@
     gap: 0.75rem;
 }
 
-/* Drawn like the Takaisin button, on the sun fill like Kirjaudu, since it
- * leads straight into logging in. */
 .student-login-page .student-login-test-fill {
     --book-fill: var(--book-sun);
     --book-drop: 5px;
@@ -147,7 +184,7 @@
     border: 0;
     border-radius: 12px;
     background: transparent;
-    color: var(--navy-700);
+    color: var(--ink-900);
     font-family: var(--font-body);
     font-size: 15px;
     font-weight: 900;
@@ -171,64 +208,15 @@
     outline-offset: 3px;
 }
 
-@media (max-width: 1040px) {
-    .student-login-columns {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .student-login-page .student-login-test-card {
-        order: -1;
-        width: min(100%, 576px);
-    }
-}
-
-/* ── Form — Logbook Style ────────────────────────────────── */
+/* ── Form ────────────────────────────────────────────────── */
 .login-form {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: var(--space-5);
 }
 
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-}
-
-.form-group label {
-    font-size: 0.88rem;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: #9E7A2A;
-    font-weight: 700;
-}
-
-.form-group input {
-    background: transparent;
-    border: none;
-    border-bottom: 1.5px solid rgba(196, 151, 58, 0.45);
-    border-radius: 0;
-    padding: 0.55rem 0.1rem;
-    font-size: 1.15rem;
-    font-family: 'Nunito', sans-serif;
-    color: #1e3a5f;
-    width: 100%;
-    box-sizing: border-box;
-    outline: none;
-    transition: border-bottom-color 0.2s, background 0.2s;
-}
-
-.form-group input:focus {
-    border-bottom-color: #4A90D9;
-    background: rgba(74, 144, 217, 0.04);
-}
-
-/* The pupil's fields: labels in plain Nunito, the line under each field drawn
- * by its .ink-field wrapper. The rules above stay for the teacher's forms,
- * which reuse .form-group. */
 .student-login-page .form-group {
-    gap: 0.35rem;
+    gap: var(--space-1);
 }
 
 .student-login-page .form-group label {
@@ -246,9 +234,9 @@
 
 .student-login-page .form-group input {
     border: 0;
-    padding: 0.5rem 0.1rem;
-    font-size: 1.15rem;
-    font-weight: 700;
+    padding: 0.45rem 0.1rem;
+    font-size: 1.3rem;
+    font-weight: 800;
     color: var(--ink-900);
 }
 
@@ -266,26 +254,29 @@
 }
 
 /* ── Buttons ─────────────────────────────────────────────── */
-/* Kirjaudu and Rekisteröidy on the sun fill, the rest on paper, as in the
- * puzzle scene. A pressed button drops onto its shadow. */
+/* Kirjaudu and Rekisteröidy on the sun fill, the rest on paper. A pressed
+ * button drops onto its shadow. */
 .login-submit {
     --book-fill: var(--book-sun);
     --book-drop: 8px;
     position: relative;
-    height: 56px;
-    margin-top: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    height: 60px;
+    margin-top: var(--space-2);
     width: 100%;
     border: 0;
-    border-radius: 18px;
+    border-radius: 20px;
     background: transparent;
-    color: var(--navy-700);
+    color: var(--ink-900);
     font-family: var(--font-body);
-    font-size: 19px;
+    font-size: 21px;
     font-weight: 900;
     cursor: pointer;
 }
 
-/* Darkens like the paper buttons do on hover. */
 .login-submit:not(:disabled):hover {
     --book-fill: var(--book-sun-deep);
 }
@@ -312,16 +303,17 @@
 
 .student-login-page .back-button {
     --book-drop: 5px;
-    margin-bottom: 1.5rem;
+    margin: 0;
     padding: 6px 14px;
     border-radius: 12px;
     font-size: 15px;
+    animation: sceneRise 0.5s ease-out backwards;
 }
 
 .student-login-page .google-button {
-    --book-drop: 8px;
+    --book-drop: 6px;
     width: 100%;
-    height: 54px;
+    height: 50px;
     padding: 0 1.5rem;
     border-radius: 18px;
     font-size: 17px;
@@ -358,6 +350,51 @@
     outline-offset: 3px;
 }
 
+/* "tai" between the two ways to log in: small text, set off by space alone. */
+.login-divider {
+    margin: var(--space-5) 0 var(--space-3);
+    color: var(--ink-700);
+    font-size: 0.95rem;
+    font-weight: 900;
+    text-align: center;
+}
+
+/* ── Shared with the teacher's pages ─────────────────────── */
+/* The teacher's forms reuse .form-group, drawn straight: a logbook line. */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.form-group label {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #9E7A2A;
+    font-weight: 700;
+}
+
+.form-group input {
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid rgba(196, 151, 58, 0.45);
+    border-radius: 0;
+    padding: 0.55rem 0.1rem;
+    font-size: 1.15rem;
+    font-family: 'Nunito', sans-serif;
+    color: #1e3a5f;
+    width: 100%;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-bottom-color 0.2s, background 0.2s;
+}
+
+.form-group input:focus {
+    border-bottom-color: #4A90D9;
+    background: rgba(74, 144, 217, 0.04);
+}
+
 /* ── Back Button ─────────────────────────────────────────── */
 /* Unscoped, and shared with TeacherLoginPage.jsx: the pupil's pages restyle
  * it in ink under .student-login-page above. */
@@ -381,24 +418,6 @@
 
 .back-button:hover {
     color: #C4973A;
-}
-
-/* ── Divider ─────────────────────────────────────────────── */
-.login-divider {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin: 1.5rem 0 1rem;
-    color: var(--ink-700);
-    font-size: 0.95rem;
-    font-weight: 900;
-}
-
-.login-divider::before,
-.login-divider::after {
-    content: '';
-    flex: 1;
-    border-bottom: 3px dotted rgba(58, 42, 16, 0.32);
 }
 
 /* ── Brass Google Button ─────────────────────────────────── */
@@ -444,8 +463,4 @@
     transform: translateY(1px);
 }
 
-/* ── Animations ──────────────────────────────────────────── */
-@keyframes cardRise {
-    from { opacity: 0; transform: translateY(14px) scale(0.97); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
-}
+

@@ -59,93 +59,103 @@ function StudentLoginPage() {
     }
 
     return (
-        <div className="student-login-page" style={{ '--page-art': `url(${homeBG})` }}>
+        <div className="student-login-page scene-page" style={{ '--page-art': `url(${homeBG})` }}>
             <InkFilter />
-            <SiteLogo />
-            <div className="student-login-columns">
-                <div className="student-login-card ink-shape ink-drop">
+            <main className="scene-stage student-login-stage">
+                <div className="student-login-top">
                     <button className="back-button ink-shape ink-shape--thin ink-drop" onClick={() => navigate('/')}>
                         &larr; Takaisin
                     </button>
-                    <h2>Oppilaan kirjautuminen</h2>
-                    <p className="subtitle">Kirjaudu opettajasi antamilla tunnuksilla</p>
-
-                    <form className="login-form" onSubmit={handleSubmit} ref={formRef}>
-                        <div className="form-group">
-                            <label>Opettajan nimi</label>
-                            <span className="ink-field">
-                                <input
-                                    type="text"
-                                    value={teacherName}
-                                    onChange={(e) => setTeacherName(e.target.value)}
-                                    required
-                                />
-                            </span>
-                        </div>
-                        <div className="form-group">
-                            <label>Oppilaan nimi</label>
-                            <span className="ink-field">
-                                <input
-                                    type="text"
-                                    value={studentName}
-                                    onChange={(e) => setStudentName(e.target.value)}
-                                    required
-                                />
-                            </span>
-                        </div>
-                        <div className="form-group">
-                            <label>Salasana</label>
-                            <span className="ink-field">
-                                <input
-                                    type="password"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    required
-                                />
-                            </span>
-                        </div>
-                        {error && <p className="error-message">{error}</p>}
-                        <button type="submit" className="login-submit ink-shape ink-shape--thin ink-drop" disabled={submitting}>
-                            {submitting ? 'Kirjaudutaan...' : 'Kirjaudu'}
-                        </button>
-                    </form>
-                    <div className="login-divider"><span>tai</span></div>
-                    <button type="button" className="google-button ink-shape ink-shape--thin ink-drop" onClick={() => window.location.assign('/auth/google')}>
-                        Kirjaudu Google-tilillä
-                    </button>
+                    <SiteLogo />
                 </div>
-                <aside className="student-login-card student-login-test-card ink-shape ink-drop">
-                    <h2>Testitunnukset</h2>
-                    <p className="subtitle">Testijakson aikana voit kokeilla peliä näillä tunnuksilla.</p>
-                    {/* translate="no" and notranslate keep browser translators off the
-                        names and passwords, which have to be typed exactly as shown. */}
-                    <dl className="student-login-test-row">
-                        <dt>Opettajan nimi</dt>
-                        <dd translate="no" className="notranslate">{TEST_TEACHER}</dd>
-                    </dl>
-                    {TEST_ACCOUNTS.map(account => (
-                        <div className="student-login-test-account" key={account.name}>
-                            <dl className="student-login-test-row">
-                                <dt>Oppilaan nimi</dt>
-                                <dd translate="no" className="notranslate">{account.name}</dd>
-                                <dt>Salasana</dt>
-                                <dd translate="no" className="notranslate">{account.password}</dd>
-                            </dl>
-                            <div className="student-login-test-footer">
-                                <p className="student-login-test-note">{account.note}</p>
-                                <button
-                                    type="button"
-                                    className="student-login-test-fill ink-shape ink-shape--thin ink-drop"
-                                    onClick={() => fillTestAccount(account)}
-                                >
-                                    Täytä
-                                </button>
+                <div className="student-login-columns">
+                    <div className="student-login-card ink-shape ink-drop">
+                        <h2>Jatka matkaa</h2>
+                        <p className="subtitle">Kirjaudu opettajasi antamilla tunnuksilla.</p>
+
+                        <form className="login-form" onSubmit={handleSubmit} ref={formRef}>
+                            <div className="form-group">
+                                <label htmlFor="sl-teacher">Opettajan nimi</label>
+                                <span className="ink-field">
+                                    <input
+                                        id="sl-teacher"
+                                        type="text"
+                                        autoComplete="off"
+                                        value={teacherName}
+                                        onChange={(e) => setTeacherName(e.target.value)}
+                                        required
+                                    />
+                                </span>
                             </div>
-                        </div>
-                    ))}
-                    <p className="student-login-test-warning">Tunnukset ovat yhteisiä ja palautuvat alkutilaan, kun kirjaudut ulos. Älä kirjoita niihin oikeita tietoja.</p>
-                </aside>
-            </div>
+                            <div className="form-group">
+                                <label htmlFor="sl-student">Oma nimesi</label>
+                                <span className="ink-field">
+                                    <input
+                                        id="sl-student"
+                                        type="text"
+                                        autoComplete="username"
+                                        value={studentName}
+                                        onChange={(e) => setStudentName(e.target.value)}
+                                        required
+                                    />
+                                </span>
+                            </div>
+                            <div className="form-group">
+                                <label htmlFor="sl-password">Salasana</label>
+                                <span className="ink-field">
+                                    <input
+                                        id="sl-password"
+                                        type="password"
+                                        autoComplete="current-password"
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        required
+                                    />
+                                </span>
+                            </div>
+                            {error && <p className="error-message">{error}</p>}
+                            <button type="submit" className="login-submit ink-shape ink-shape--thin ink-drop" disabled={submitting}>
+                                {submitting ? 'Kirjaudutaan...' : 'Kirjaudu'}
+                            </button>
+                        </form>
+                        <p className="login-divider">tai</p>
+                        <button type="button" className="google-button ink-shape ink-shape--thin ink-drop" onClick={() => window.location.assign('/auth/google')}>
+                            Kirjaudu Google-tilillä
+                        </button>
+                    </div>
+                    <aside className="student-login-card student-login-test-card ink-shape ink-drop">
+                        <h2>Testitunnukset</h2>
+                        <p className="subtitle">Testijakson aikana voit kokeilla peliä näillä tunnuksilla.</p>
+                        {/* translate="no" and notranslate keep browser translators off the
+                            names and passwords, which have to be typed exactly as shown. */}
+                        <dl className="student-login-test-row">
+                            <dt>Opettajan nimi</dt>
+                            <dd translate="no" className="notranslate">{TEST_TEACHER}</dd>
+                        </dl>
+                        {TEST_ACCOUNTS.map(account => (
+                            <div className="student-login-test-account" key={account.name}>
+                                <dl className="student-login-test-row">
+                                    <dt>Oppilaan nimi</dt>
+                                    <dd translate="no" className="notranslate">{account.name}</dd>
+                                    <dt>Salasana</dt>
+                                    <dd translate="no" className="notranslate">{account.password}</dd>
+                                </dl>
+                                <div className="student-login-test-footer">
+                                    <p className="student-login-test-note">{account.note}</p>
+                                    <button
+                                        type="button"
+                                        className="student-login-test-fill ink-shape ink-shape--thin ink-drop"
+                                        onClick={() => fillTestAccount(account)}
+                                    >
+                                        Täytä
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
+                        <p className="student-login-test-warning">Tunnukset ovat yhteisiä ja palautuvat alkutilaan, kun kirjaudut ulos. Älä kirjoita niihin oikeita tietoja.</p>
+                    </aside>
+                </div>
+            </main>
         </div>
     )
 }

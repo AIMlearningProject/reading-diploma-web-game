@@ -65,65 +65,69 @@ function StudentSignUpPage() {
     };
 
     return (
-        <div className="student-login-page" style={{ '--page-art': `url(${homeBG})` }}>
+        <div className="student-login-page scene-page" style={{ '--page-art': `url(${homeBG})` }}>
             <InkFilter />
-            <SiteLogo onClick={() => navigate('/')} style={{ cursor: 'pointer' }} />
-            <div className="student-login-card ink-shape ink-drop">
-                <h2>Oppilaan rekisteröinti</h2>
-                <p className="subtitle">Liity opettajan {<strong>{teacherName}</strong>} oppilaaksi.</p>
+            <main className="scene-stage student-login-stage">
+                <div className="student-login-top">
+                    <SiteLogo onClick={() => navigate('/')} style={{ cursor: 'pointer' }} />
+                </div>
+                <div className="student-login-card ink-shape ink-drop">
+                    <h2>Oppilaan rekisteröinti</h2>
+                    <p className="subtitle">Liity opettajan {<strong>{teacherName}</strong>} oppilaaksi.</p>
 
-                <form className="login-form" onSubmit={handleSubmit}>
-                    <div className="form-group">
-                        <label>
-                            Nimi
-                            <span className="section-error">*</span>
-                            <span className="ink-field">
-                                <input
-                                    name='nimi'
-                                    type="text"
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    required
-                                    minLength={3}
-                                />
-                            </span>
-                        </label>
-                    </div>
-                    <div className="form-group">
-                        <label>
-                            Sähköposti
-                            <span className="ink-field">
-                                <input
-                                    name='sähköposti'
-                                    type="email"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                />
-                            </span>
-                        </label>
-                    </div>
-                    <div className="form-group">
-                        <label>
-                            Salasana
-                            <span className="section-error">*</span>
-                            <span className="ink-field">
-                                <input
-                                    name='salasana'
-                                    type="password"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    required
-                                    minLength={3}
-                                />
-                            </span>
-                        </label>
-                    </div>
-                    {error && <p className="error-message">{error}</p>}
-                    <button type="submit" className="login-submit ink-shape ink-shape--thin ink-drop" disabled={submitting}>
-                        {submitting ? 'Rekisteröidytään...' : 'Rekisteröidy'}
-                    </button>
-                </form>
-            </div>
+                    <form className="login-form" onSubmit={handleSubmit}>
+                        <div className="form-group">
+                            <label>
+                                Nimi
+                                <span className="section-error">*</span>
+                                <span className="ink-field">
+                                    <input
+                                        name='nimi'
+                                        type="text"
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                        required
+                                        minLength={3}
+                                    />
+                                </span>
+                            </label>
+                        </div>
+                        <div className="form-group">
+                            <label>
+                                Sähköposti
+                                <span className="ink-field">
+                                    <input
+                                        name='sähköposti'
+                                        type="email"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                    />
+                                </span>
+                            </label>
+                        </div>
+                        <div className="form-group">
+                            <label>
+                                Salasana
+                                <span className="section-error">*</span>
+                                <span className="ink-field">
+                                    <input
+                                        name='salasana'
+                                        type="password"
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        required
+                                        minLength={3}
+                                    />
+                                </span>
+                            </label>
+                        </div>
+                        {error && <p className="error-message">{error}</p>}
+                        <button type="submit" className="login-submit ink-shape ink-shape--thin ink-drop" disabled={submitting}>
+                            {submitting ? 'Rekisteröidytään...' : 'Rekisteröidy'}
+                        </button>
+                    </form>
+                </div>
+            </main>
         </div>
     );
 }
