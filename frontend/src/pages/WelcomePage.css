@@ -175,42 +175,35 @@
     transform: translateX(6px);
 }
 
-/* ── Foot: the notes and the funders ─────────────────────── */
-/* One parchment band under the picture, its top edge drawn in ink as the
- * funders' band draws its own when it stands alone. */
-.welcome-foot {
-    position: relative;
-    z-index: 1;
-    background: var(--parchment-000);
-}
-
-.welcome-foot::before {
-    content: '';
-    position: absolute;
-    top: -12px;
-    left: 0;
-    right: 0;
-    height: 24px;
-    background: linear-gradient(
-        transparent calc(50% - var(--book-line) * 0.45),
-        var(--book-outline) 0 calc(50% + var(--book-line) * 0.45),
-        transparent 0
-    );
-    filter: url('#ink-hand-small');
-    pointer-events: none;
-}
-
-.welcome-foot .welcome-funding::before {
-    display: none;
-}
-
+/* ── Notes ───────────────────────────────────────────────── */
+/* The feedback link and the help line, in the sky under the doors. A pale
+ * glow behind them and a rim round each letter lift them off the picture. */
 .welcome-notes {
-    padding: var(--space-6) var(--space-5) 0;
+    /* As wide as its words, so the glow sits behind them. */
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: var(--space-4) 0 0 calc(var(--space-6) * -1);
+    padding: var(--space-5) var(--space-6);
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--space-1);
-    text-align: center;
+    background: radial-gradient(
+        ellipse 66% 62% at 50% 50%,
+        color-mix(in srgb, var(--sky-100) 88%, transparent) 0%,
+        color-mix(in srgb, var(--sky-100) 64%, transparent) 44%,
+        transparent 74%
+    );
+    animation: sceneRise 0.5s 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (max-width: 899px) {
+    .welcome-notes {
+        align-items: center;
+        margin-left: auto;
+        margin-right: auto;
+    }
 }
 
 .welcome-notes p {
@@ -219,18 +212,30 @@
     font-size: 1rem;
     font-weight: 700;
     line-height: 1.5;
+    text-shadow:
+        2px 0 0 var(--sky-100), -2px 0 0 var(--sky-100),
+        0 2px 0 var(--sky-100), 0 -2px 0 var(--sky-100),
+        1.5px 1.5px 0 var(--sky-100), -1.5px 1.5px 0 var(--sky-100),
+        1.5px -1.5px 0 var(--sky-100), -1.5px -1.5px 0 var(--sky-100),
+        0 0 10px var(--sky-100);
 }
 
-/* Navy and heavier, so the link reads as a link next to the brown text. On
- * hover it lies on the flat sun, as the pupil's door does. */
+/* Navy, heavier and underlined, so the link reads as a link next to the
+ * brown text. On hover it lies on the flat sun, as the pupil's door does. */
 .welcome-notes a {
-    padding: 0 0.2em;
+    padding: 0.05em 0.25em;
+    border-radius: var(--radius-md);
     color: var(--navy-700);
     font-weight: 800;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
 }
 
 .welcome-notes a:hover {
     background: var(--book-sun);
+    text-decoration: none;
+    text-shadow: none;
 }
 
 .welcome-notes a:focus-visible {

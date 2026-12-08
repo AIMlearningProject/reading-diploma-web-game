@@ -61,22 +61,21 @@ function WelcomePage() {
                         </button>
                     ))}
                 </nav>
-            </main>
 
-            {/* The notes and the funders share the parchment band under the picture,
-                where the text needs no rim to be read. */}
-            <footer className="welcome-foot">
+                {/* The notes stand in the sky under the doors, on a pale glow of
+                    their own, smaller and lighter than the doors above. */}
                 <div className="welcome-notes">
-                    <p>Tarvitsetko apua? Ota yhteys opettajaasi.</p>
                     <p>
                         Jätä palautetta / leave feedback{' '}
                         <a href={FEEDBACK_FORM_URL} target="_blank" rel="noopener noreferrer">
                             Google Forms
                         </a>
                     </p>
+                    <p>Tarvitsetko apua? Ota yhteys opettajaasi.</p>
                 </div>
-                <FundingNotice className="welcome-funding" />
-            </footer>
+            </main>
+
+            <FundingNotice />
         </div>
     )
 }
