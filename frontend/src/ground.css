@@ -4,8 +4,9 @@
  * thick black line as the ink style. Both sides stand on it, so the product
  * reads as one; how loud it is depends on who the page is for.
  *
- *   Pupil pages (and the shared welcome page) show it nearly in full, under a
- *   15% sky wash: it belongs to the picture-book side.
+ *   Pupil pages show it nearly in full, under a 15% sky wash: it belongs to
+ *   the picture-book side. The welcome page and the pupil's login and sign-up
+ *   pages stand inside it at full strength: see scene.css.
  *   Teacher pages calm it under a 90% wash, so tables and forms read cleanly.
  *
  * The page passes the picture in as --page-art from its inline style, because a
@@ -15,8 +16,6 @@
  * Imported in App.jsx after paper.css.
  */
 
-.welcome-page,
-.student-login-page,
 .student-dashboard,
 .not-found-page,
 .teacher-login-page,
@@ -27,8 +26,6 @@
     background-attachment: fixed;
 }
 
-.welcome-page,
-.student-login-page,
 .student-dashboard,
 .not-found-page {
     background-image:

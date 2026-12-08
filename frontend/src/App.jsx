@@ -1,6 +1,7 @@
 import './tokens.css'
 import './paper.css'
 import './ground.css'
+import './scene.css'
 import './App.css'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './contexts/AuthContext'

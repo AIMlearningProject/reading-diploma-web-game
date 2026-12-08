@@ -9,45 +9,74 @@ import homeBG from '../assets/HomeBG1.jpg'
 import SiteLogo from '../components/SiteLogo'
 import FundingNotice from '../components/FundingNotice'
 
+// The two ways in. The pupil's comes first and largest: most people who open
+// the game are pupils, and a pupil should not have to read to find the door.
+const WAYS = [
+    {
+        key: 'pupil',
+        to: '/login/student',
+        icon: bookIcon,
+        title: 'Olen oppilas',
+        text: 'Kirjaudu ja jatka matkaa'
+    },
+    {
+        key: 'teacher',
+        to: '/login/teacher',
+        icon: compassIcon,
+        title: 'Olen opettaja',
+        text: 'Hallinnoi oppilaita ja kirjoja'
+    }
+]
+
 function WelcomePage() {
     const navigate = useNavigate()
 
     return (
-        <div className="welcome-page" style={{ '--page-art': `url(${homeBG})` }}>
+        <div className="welcome-page scene-page" style={{ '--page-art': `url(${homeBG})` }}>
             <InkFilter />
-            <SiteLogo className="welcome-title" />
+            <main className="scene-stage welcome-stage">
+                <SiteLogo className="welcome-title" />
+                <p className="welcome-lead scene-on-sky">Lue kirjoja ja purjehdi maailman ympäri.</p>
 
-            <div className="role-cards">
-                {/* Both cards are drawn in ink, at the same quieter weight, so neither
-                    way in outweighs the other. */}
-                <div className="role-card role-card--ink ink-shape ink-drop" onClick={() => navigate('/login/teacher')}>
-                    <div className="role-icon ink-shape ink-shape--round ink-shape--thin">
-                        <InkIcon src={compassIcon} size={50} />
-                    </div>
-                    <h2>Opettaja</h2>
-                    <p>Hallinnoi oppilaita ja kirjoja</p>
+                <nav className="welcome-ways" aria-label="Kirjaudu sisään">
+                    {WAYS.map(way => (
+                        <button
+                            key={way.key}
+                            type="button"
+                            className={`welcome-way welcome-way--${way.key} ink-shape ink-drop`}
+                            onClick={() => navigate(way.to)}
+                        >
+                            <span className="welcome-way-icon ink-shape ink-shape--round ink-shape--thin">
+                                <InkIcon src={way.icon} size={50} />
+                            </span>
+                            <span className="welcome-way-words">
+                                <span className="welcome-way-title">{way.title}</span>
+                                <span className="welcome-way-text">{way.text}</span>
+                            </span>
+                            <span className="welcome-way-arrow" aria-hidden="true">
+                                <svg viewBox="0 0 28 20" width="28" height="20">
+                                    <path d="M2 10h21M15 3l8 7-8 7" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                            </span>
+                        </button>
+                    ))}
+                </nav>
+            </main>
+
+            {/* The notes and the funders share the parchment band under the picture,
+                where the text needs no rim to be read. */}
+            <footer className="welcome-foot">
+                <div className="welcome-notes">
+                    <p>Tarvitsetko apua? Ota yhteys opettajaasi.</p>
+                    <p>
+                        Jätä palautetta / leave feedback{' '}
+                        <a href={FEEDBACK_FORM_URL} target="_blank" rel="noopener noreferrer">
+                            Google Forms
+                        </a>
+                    </p>
                 </div>
-
-                <div className="role-card role-card--ink ink-shape ink-drop" onClick={() => navigate('/login/student')}>
-                    <div className="role-icon ink-shape ink-shape--round ink-shape--thin">
-                        <InkIcon src={bookIcon} size={50} />
-                    </div>
-                    <h2>Oppilas</h2>
-                    <p>Lue kirjoja ja ansaitse palkintoja</p>
-                </div>
-            </div>
-
-            <div className="welcome-notes">
-                <p>
-                    Jätä palautetta / leave feedback{' '}
-                    <a href={FEEDBACK_FORM_URL} target="_blank" rel="noopener noreferrer">
-                        Google Forms
-                    </a>
-                </p>
-                <p>Tarvitsetko apua? Ota yhteys opettajaasi.</p>
-            </div>
-
-            <FundingNotice className="welcome-funding" />
+                <FundingNotice className="welcome-funding" />
+            </footer>
         </div>
     )
 }

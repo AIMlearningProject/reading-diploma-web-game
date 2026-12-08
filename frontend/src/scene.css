@@ -1,0 +1,78 @@
+/* ── Scene pages ────────────────────────────────────────────
+ *
+ * The welcome page and the pupil's login and sign-up pages stand inside the
+ * harbour picture instead of on a washed-out copy of it. The picture is shown
+ * at full strength, pinned to its left edge, so the ship and the cat sailor
+ * keep the left of the screen; the page's own content sits in the open sky to
+ * the right of the mast, where the picture has nothing to cover.
+ *
+ * On a narrow screen there is no sky beside the ship, so the content takes the
+ * width and the picture goes back under a light wash, as on the other pages.
+ *
+ * Imported in App.jsx after ground.css, which still owns the ground of every
+ * other page.
+ */
+
+.scene-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+    background-color: var(--sky-100);
+    background-image: var(--page-art);
+    background-size: cover;
+    background-position: left bottom;
+    background-attachment: fixed;
+}
+
+/* The sky to the right of the mast. The picture's mast stands at about a
+ * third of its width; the stage starts a little past it. */
+.scene-stage {
+    flex: 1 0 auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--space-6) clamp(1.25rem, 4vw, 3rem) var(--space-8);
+    margin-left: clamp(0px, 44vw - 60px, 46vw);
+    position: relative;
+    z-index: 1;
+}
+
+@media (max-width: 899px) {
+    .scene-page {
+        background-image:
+            linear-gradient(color-mix(in srgb, var(--sky-100) 55%, transparent), color-mix(in srgb, var(--sky-100) 55%, transparent)),
+            var(--page-art);
+        background-position: 20% bottom;
+    }
+
+    .scene-stage {
+        margin-left: 0;
+        align-items: center;
+    }
+}
+
+/* A line of text set straight on the sky. The sky is a mid blue with a paper
+ * grain, so text on it carries a sky-coloured rim, as the old welcome notes
+ * did, and is never smaller than the body size. */
+.scene-on-sky {
+    text-shadow:
+        2px 0 0 var(--sky-100), -2px 0 0 var(--sky-100),
+        0 2px 0 var(--sky-100), 0 -2px 0 var(--sky-100),
+        1.5px 1.5px 0 var(--sky-100), -1.5px 1.5px 0 var(--sky-100),
+        1.5px -1.5px 0 var(--sky-100), -1.5px -1.5px 0 var(--sky-100);
+}
+
+@keyframes sceneRise {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sceneDrop {
+    from { opacity: 0; transform: translateY(-16px) rotate(-1.5deg); }
+    to   { opacity: 1; transform: translateY(0) rotate(0); }
+}
