@@ -161,7 +161,15 @@ export default function BookListPanel({ mapKey, nodeIndex = 1, onSelect, onClose
                         return (
                             <div
                                 key={book.id}
+                                role="button"
+                                tabIndex={0}
                                 onClick={() => chooseBook(book)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                        e.preventDefault();
+                                        chooseBook(book);
+                                    }
+                                }}
                                 className={rowClasses}
                                 style={{ ...(book.isFailedQuizBook && !book.isCurrent && { opacity: 0.7 }) }}
                             >
