@@ -445,8 +445,13 @@ function StudentManager({ onAwaitingReviewChange }) {
                                                 onClick={() => { closeEdits(); handleToggleSubmissions(s.id) }}
                                                 aria-expanded={isExpanded}
                                             >
-                                                <strong>{s.name}</strong>
-                                                <span>{railSummary || 'Ei suorituksia vielä'}</span>
+                                                <span className="td-student-line">
+                                                    <strong>{s.name}</strong>
+                                                    {stateCounts.complete > 0 && (
+                                                        <span className="td-review-chip">Tarkistettavana</span>
+                                                    )}
+                                                </span>
+                                                <span className="td-student-summary">{railSummary || 'Ei suorituksia vielä'}</span>
                                             </button>
                                             <select
                                                 className="grade-select"

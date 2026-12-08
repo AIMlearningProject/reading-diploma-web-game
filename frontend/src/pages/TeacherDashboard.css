@@ -538,14 +538,32 @@ button.td-stat:focus-visible {
     font-weight: 900;
 }
 
-.td-student-name span {
+.td-student-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+}
+
+.td-student-summary {
     color: var(--ink-700);
     font-size: var(--fs-body-xs);
     font-weight: 700;
 }
 
+/* A pupil with answers waiting: the sun, as the count and the queue above. */
+.td-review-chip {
+    padding: 0.05rem 0.5rem;
+    background: var(--book-sun);
+    border-radius: var(--radius-pill);
+    color: var(--navy-800);
+    font-size: var(--fs-badge);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+}
+
 .td-student--open .td-student-name strong,
-.td-student--open .td-student-name span,
+.td-student--open .td-student-summary,
 .td-student--open .grade-select,
 .td-student--open .td-student-toggle {
     color: var(--parchment-000);
