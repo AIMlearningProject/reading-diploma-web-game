@@ -406,6 +406,10 @@
     border-bottom-color: var(--blue-400);
 }
 
+.td-roster-bar .td-switch {
+    margin: 0;
+}
+
 .td-search input {
     flex: 1;
     min-width: 0;
@@ -1717,8 +1721,10 @@ td[data-label="Toiminnot"] {
 }
 
 /* --- Kirjat: the library's list and the class's own, one tab each --------- */
+/* The same segmented switch filters the roster on the class view. */
 
-.book-tabs {
+.book-tabs,
+.td-switch {
     display: inline-flex;
     flex-wrap: wrap;
     gap: var(--space-1);
@@ -1728,7 +1734,8 @@ td[data-label="Toiminnot"] {
 }
 
 /* A segmented switch: the list on screen is the navy segment. */
-.book-tab {
+.book-tab,
+.td-switch-option {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
@@ -1744,13 +1751,16 @@ td[data-label="Toiminnot"] {
     cursor: pointer;
 }
 
-.book-tab:hover {
+.book-tab:hover,
+.td-switch-option:hover {
     color: var(--ink-900);
     background: rgba(196, 151, 58, 0.14);
 }
 
 .book-tab--active,
-.book-tab--active:hover {
+.book-tab--active:hover,
+.td-switch-option--active,
+.td-switch-option--active:hover {
     background: var(--navy-700);
     color: var(--parchment-000);
 }

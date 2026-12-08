@@ -18,6 +18,13 @@ import {
 } from '../services/api'
 
 
+// The roster filters. A pupil matches a state when any of their eight
+// continents is in it.
+const ROSTER_FILTERS = [
+    { key: 'all', label: 'Kaikki' },
+    { key: 'complete', label: 'Tarkistettavat' },
+    { key: 'resubmit', label: 'Korjattavat' }
+]
 
 function StudentManager() {
     const [students, setStudents] = useState([])
@@ -40,6 +47,7 @@ function StudentManager() {
 
     const [adding, setAdding] = useState(false)
     const [searchQuery, setSearchQuery] = useState('')
+    const [statusFilter, setStatusFilter] = useState('all')
 
     const { books } = useContext(BooksContext)
 
@@ -201,12 +209,16 @@ function StudentManager() {
     const countState = (state) =>
         students.reduce((n, s) => n + LEVELS.filter(({ level }) => stateOf(s.id, level) === state).length, 0)
 
-    // The roster as the teacher has narrowed it: by name or e-mail.
+    // The roster as the teacher has narrowed it: by name or e-mail, and by
+    // the state of the pupil's continents.
     const visibleStudents = useMemo(() => {
         const q = searchQuery.trim().toLowerCase()
-        if (!q) return students
-        return students.filter(s => `${s.name} ${s.email || ''}`.toLowerCase().includes(q))
-    }, [students, searchQuery])
+        return students.filter(s => {
+            if (q && !`${s.name} ${s.email || ''}`.toLowerCase().includes(q)) return false
+            if (statusFilter === 'all') return true
+            return (progressMap[s.id] || []).some(p => p.level_status === statusFilter)
+        })
+    }, [students, progressMap, searchQuery, statusFilter])
 
     const pencil = (
         <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" width="13" height="13">
@@ -346,11 +358,24 @@ function StudentManager() {
                                 aria-label="Hae oppilasta nimellä tai sähköpostilla"
                             />
                         </label>
+                        <div className="td-switch" role="group" aria-label="Näytä oppilaat">
+                            {ROSTER_FILTERS.map(f => (
+                                <button
+                                    key={f.key}
+                                    type="button"
+                                    className={`td-switch-option${statusFilter === f.key ? ' td-switch-option--active' : ''}`}
+                                    aria-pressed={statusFilter === f.key}
+                                    onClick={() => setStatusFilter(f.key)}
+                                >
+                                    {f.label}
+                                </button>
+                            ))}
+                        </div>
                     </div>
                 )}
 
                 {students.length > 0 && visibleStudents.length === 0 && (
-                    <p className="empty-message">Hakuehdoilla ei löytynyt oppilaita.</p>
+                    <p className="empty-message">Näillä ehdoilla ei löytynyt oppilaita.</p>
                 )}
 
                 {students.length === 0 ? (
