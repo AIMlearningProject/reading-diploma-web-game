@@ -45,54 +45,63 @@ function TeacherProfileCard({ setShowTransferPopup, setShowAccountDeletionPopup 
     }
 
     return (
-        <div className="dashboard-section profile-section">
+        <div className="td-profile">
             {toast && (
-                <div className={`profile-toast profile-toast--${toast.type}`}>
+                <div className={`profile-toast profile-toast--${toast.type}`} role="status">
                     {toast.message}
                 </div>
             )}
 
-            <h2>Oma profiili</h2>
-
-            {editing ? (
-                <div className="profile-edit">
-                    <div className="profile-field">
-                        <label>Nimi</label>
-                        <input
-                            type="text"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className="profile-input"
-                        />
+            <section className="dashboard-section td-profile-card" aria-label="Tiedot">
+                {editing ? (
+                    <div className="profile-edit">
+                        <div className="form-group">
+                            <label htmlFor="td-profile-name">Nimi</label>
+                            <input
+                                id="td-profile-name"
+                                type="text"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                className="profile-input"
+                                autoFocus
+                            />
+                        </div>
+                        <p className="td-note">Oppilaat kirjoittavat tämän nimen kirjautuessaan.</p>
+                        <div className="profile-edit-actions">
+                            <button className="add-button" onClick={handleSave} disabled={saving}>
+                                {saving ? 'Tallennetaan...' : 'Tallenna'}
+                            </button>
+                            <button className="cancel-button" onClick={handleCancel} disabled={saving}>
+                                Peruuta
+                            </button>
+                        </div>
                     </div>
-
-                    <div className="profile-edit-actions">
-                        <button className="add-button" onClick={handleSave} disabled={saving}>
-                            {saving ? 'Tallennetaan...' : 'Tallenna'}
-                        </button>
-                        <button className="cancel-button" onClick={handleCancel} disabled={saving}>
-                            Peruuta
-                        </button>
-                        <div className='divider'></div>
-                        <button className="open-transfer-requests-button" onClick={() => setShowTransferPopup(true)}>
-                            Siirtopyynnöt
-                        </button>
-                        <button className="delete-profile-button" onClick={() => setShowAccountDeletionPopup(true)} disabled={saving}>
-                            Poista Käyttäjä
-                        </button>
-                    </div>
-                </div>
-            ) : (
-                <div className="profile-view">
-                    <div className="profile-info">
+                ) : (
+                    <div className="profile-view">
                         <p className="profile-name">{user?.name}</p>
                         <p className="profile-email">{user?.email}</p>
                         <button className="edit-profile-button" onClick={() => setEditing(true)}>
-                            Muokkaa
+                            Muokkaa nimeä
                         </button>
                     </div>
-                </div>
-            )}
+                )}
+            </section>
+
+            <section className="dashboard-section td-profile-card" aria-labelledby="td-transfer-title">
+                <h2 id="td-transfer-title">Oppilaiden siirrot</h2>
+                <p className="td-profile-text">Lähetä oppilaasi toiselle opettajalle ja vastaa sinulle lähetettyihin pyyntöihin.</p>
+                <button className="open-transfer-requests-button" onClick={() => setShowTransferPopup(true)}>
+                    Siirtopyynnöt
+                </button>
+            </section>
+
+            <section className="dashboard-section td-profile-card td-profile-card--danger" aria-labelledby="td-delete-title">
+                <h2 id="td-delete-title">Käyttäjätilin poisto</h2>
+                <p className="td-profile-text">Siirtämättömien oppilaiden tiedot poistetaan tilisi mukana. Siirrä oppilaasi ensin.</p>
+                <button className="delete-profile-button" onClick={() => setShowAccountDeletionPopup(true)}>
+                    Poista käyttäjä
+                </button>
+            </section>
         </div>
     )
 }
