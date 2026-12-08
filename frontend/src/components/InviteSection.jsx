@@ -113,6 +113,14 @@ ${fullUrl}`,
         createQRcode()
     }, [fullUrl])
 
+    // The enlarged QR code closes with Escape as well as with a click.
+    useEffect(() => {
+        if (!zoomSrc) return;
+        const onKey = (e) => { if (e.key === 'Escape') setZoomSrc(null) }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [zoomSrc])
+
     return (
         <div className="invite-container">
             <button
@@ -152,7 +160,14 @@ ${fullUrl}`,
                             /* QR code */
                             <div className="qr-card">
                                 <div className="qr-image-wrapper">
-                                    <img src={qrData} alt="QR code" className="qr-image" onClick={() => setZoomSrc(qrData)} />
+                                    <button
+                                        type="button"
+                                        className="qr-zoom-button"
+                                        onClick={() => setZoomSrc(qrData)}
+                                        aria-label="Suurenna QR-koodi"
+                                    >
+                                        <img src={qrData} alt="" className="qr-image" />
+                                    </button>
                                 </div>
 
                                 <div className="qr-actions">

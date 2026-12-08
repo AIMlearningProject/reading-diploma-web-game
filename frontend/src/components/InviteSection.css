@@ -142,13 +142,26 @@
     justify-content: flex-start;
 }
 
+.qr-zoom-button {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    border-radius: var(--radius-md);
+    cursor: zoom-in;
+}
+
+.qr-zoom-button:focus-visible {
+    outline: 3px solid var(--navy-700);
+    outline-offset: 3px;
+}
+
 /* An image keeps its border -- it is the one thing here that needs an edge. */
 .qr-image {
     width: 180px;
     height: 180px;
     border-radius: var(--radius-md);
     border: var(--border-card) solid var(--navy-700);
-    cursor: zoom-in;
 }
 
 .qr-actions {
@@ -194,6 +207,9 @@
     .invite-link-row {
         flex-direction: column;
         gap: var(--space-4);
+    }
+    .qr-zoom-button {
+        width: 100%;
     }
     .qr-image {
         width: 100%;

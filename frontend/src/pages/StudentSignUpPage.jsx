@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import homeBG from '../assets/HomeBG1.jpg';
 import InkFilter from '../components/ink/InkFilter';
@@ -69,7 +69,9 @@ function StudentSignUpPage() {
             <InkFilter />
             <main className="scene-stage student-login-stage">
                 <div className="student-login-top">
-                    <SiteLogo onClick={() => navigate('/')} style={{ cursor: 'pointer' }} />
+                    <Link to="/" className="student-login-home" aria-label="Etusivulle">
+                        <SiteLogo />
+                    </Link>
                 </div>
                 <div className="student-login-card ink-shape ink-drop">
                     <h2>Oppilaan rekisteröinti</h2>

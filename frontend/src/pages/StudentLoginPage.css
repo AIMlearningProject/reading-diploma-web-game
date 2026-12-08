@@ -36,6 +36,17 @@
     margin: 0;
 }
 
+/* On the sign-up page the logo is the way back to the welcome page. */
+.student-login-home {
+    display: block;
+    border-radius: var(--radius-md);
+}
+
+.student-login-home:focus-visible {
+    outline: 3px solid var(--navy-700);
+    outline-offset: 4px;
+}
+
 /* ── Columns ─────────────────────────────────────────────── */
 /* The test accounts belong to the public test period (TEST_ACCOUNTS in
  * StudentLoginPage.jsx). Beside the form where the sky is wide enough; on a
