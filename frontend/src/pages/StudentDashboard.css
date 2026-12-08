@@ -1,11 +1,3 @@
-/* The pupil's dashboard: the camp and the voyage side by side at the top, the
- * scene games and the backpack under them. Everything is drawn in ink
- * (components/ink/ink.css): a raised, outlined shape is something to press,
- * and a sheet without a press state is a page of the travel diary.
- *
- * .logout-button, .header-right and .empty-message are restyled under
- * .teacher-dashboard on the teacher's page; page CSS is global. */
-
 /* ── Page Shell ─────────────────────────────────────────── */
 .student-dashboard {
     /* The ground is in ground.css. */
@@ -17,13 +9,17 @@
 }
 
 /* ── Sticky Header ───────────────────────────────────────── */
+/* A paper strip with an ink rule under it, the way the puzzle scene draws a
+ * line. Everything on this page from here down is drawn in ink (ink.css):
+ * a raised, outlined shape is something to press, and nothing else is. */
 .student-header {
     background: var(--book-paper);
-    padding: var(--space-3) clamp(1rem, 3vw, 2.5rem);
+    padding: 1.25rem 2.5rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
+    flex-wrap: wrap;
+    gap: 0.75rem;
     position: sticky;
     top: 0;
     z-index: 100;
@@ -38,16 +34,18 @@
     pointer-events: none;
 }
 
+/* The logo's sailboat beside the page name, in the same Nunito as the
+ * section headings below. */
 .student-header h1 {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: 0.75rem;
     min-width: 0;
-    margin: 0;
     font-family: var(--font-body);
     font-size: clamp(1.2rem, 2.8vw, 1.6rem);
     font-weight: 900;
     color: var(--navy-700);
+    margin: 0;
 }
 
 .student-header-boat {
@@ -60,27 +58,32 @@
 .header-right {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: 1rem;
+    flex-wrap: wrap;
 }
 
-.sd-header-name {
+.header-right span {
     color: var(--ink-900);
-    font-size: 1.05rem;
+    font-size: clamp(0.9rem, 2vw, 1rem);
+    font-style: italic;
+    font-weight: 700;
+}
+
+.header-right span strong {
+    color: var(--navy-700);
+    font-style: normal;
     font-weight: 900;
 }
 
 /* ── Buttons ─────────────────────────────────────────────── */
-/* Ink buttons, as in the puzzle scene: the pupil's main action on the sun
- * fill, the rest on paper. */
+/* Ink buttons, as in the puzzle scene: Pelaa and Tallenna on the sun fill,
+ * the rest on paper. Small, so the drop is shorter than the panel's. The
+ * teacher page reuses .logout-button and restyles it under .teacher-dashboard. */
 .play-button,
 .logout-button,
 .change-avatar-button {
     --book-drop: 6px;
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
     padding: 10px 22px;
     border: 0;
     border-radius: 14px;
@@ -95,7 +98,19 @@
 
 .play-button {
     --book-fill: var(--book-sun);
-    color: var(--ink-900);
+}
+
+/* The header's Pelaa carries the ink play icon in front of its label, and the
+   camp's invite button the swap arrows. */
+.sd-play-button,
+.change-avatar-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.change-avatar-button {
+    gap: 9px;
 }
 
 .play-button:not(:disabled):hover {
@@ -112,382 +127,272 @@
     --book-fill: var(--book-chip);
 }
 
-.student-dashboard .logout-button {
-    padding: 8px 16px 8px 12px;
-}
-
-/* ── Content grid ────────────────────────────────────────── */
+/* ── Content Area ────────────────────────────────────────── */
 .student-content {
-    box-sizing: border-box;
-    max-width: 1280px;
+    padding: clamp(2rem, 4vw, 3rem) clamp(1rem, 4vw, 2.5rem);
+    max-width: 1100px;
     margin: 0 auto;
-    padding: clamp(2rem, 4vw, 3rem) clamp(1rem, 3vw, 2.5rem) clamp(3rem, 5vw, 4rem);
-    display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
-    gap: clamp(1.75rem, 3vw, 2.75rem);
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
     position: relative;
     z-index: 1;
 }
 
-.sd-scene-games-section,
-.sd-backpack-section {
-    grid-column: 1 / -1;
-}
-
-@media (max-width: 1000px) {
-    .student-content {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
-/* ── Sheets ──────────────────────────────────────────────── */
-/* paper.css lays a parchment sheet under .dashboard-section; here the ink
- * outline and the dithered drop are its edge instead. */
+/* ── Section Cards — Cartouche Panels ────────────────────── */
 .dashboard-section {
+    /* The sheet is in paper.css; on this page it is drawn in ink. */
     --book-fill: var(--book-paper);
-    box-sizing: border-box;
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    color: var(--ink-900);
-    font-family: var(--font-body);
-    /* backwards, not both: on iPhone a kept end transform left a black square
-     * on the ink cards. */
-    animation: sceneRise 0.6s cubic-bezier(0.34, 1.3, 0.64, 1) backwards;
+    padding: clamp(2rem, 4vw, 2.75rem);
+    /* backwards, not both: a kept end transform holds the card on its own
+     * compositing layer, and iPhone (WebKit) then paints a stray ink square
+     * at its top-left corner over the filtered outline. */
+    animation: cardRise 0.55s cubic-bezier(0.34, 1.3, 0.64, 1) backwards;
 }
 
+/* The panel's drop, as long as the puzzle panel's. */
 .dashboard-section::after {
-    transform: translate(calc(var(--book-drop) * 1.3), calc(var(--book-drop) * 1.5));
+    transform: translate(calc(var(--book-drop) * 1.5), calc(var(--book-drop) * 1.75));
 }
 
+.buddy-selection-section { animation-delay: 0s; }
+.voyage-log { animation-delay: 0.08s; }
+
+/* paper.css lays the parchment sheet; here the ink outline and the dithered
+ * drop are the sheet's edge instead, so the wash and the desk shadow give way.
+ * Scoped, because the teacher's sections share .dashboard-section. */
 .student-dashboard .dashboard-section {
     background: transparent;
-    border-radius: 28px;
+    border-radius: 26px;
     box-shadow: none;
 }
-
-.student-content > :nth-child(2) { animation-delay: 0.1s; }
-.student-content > :nth-child(3) { animation-delay: 0.18s; }
-.student-content > :nth-child(4) { animation-delay: 0.24s; }
-
 .dashboard-section h2 {
-    margin: 0;
-    color: var(--ink-900);
-    font-family: var(--font-body);
-    font-size: clamp(1.6rem, 3vw, 2rem);
-    font-weight: 900;
-    line-height: 1.1;
-}
-
-/* ── Camp ────────────────────────────────────────────────── */
-/* Not on a sheet: the camp has its own ink frame and its sign, and stands on
- * the page as a picture. */
-.sd-camp {
-    display: flex;
-    justify-content: center;
-    min-width: 0;
-    animation: sceneRise 0.6s cubic-bezier(0.34, 1.3, 0.64, 1) backwards;
-}
-
-.sd-camp .camp-scene {
-    max-width: none;
-}
-
-/* Until a buddy is chosen the picker is the page's first job: its frame
- * gently bobs. */
-.sd-camp--picking .camp-scene-frame {
-    animation: campBob 2.8s 0.8s ease-in-out infinite;
-}
-
-@keyframes campBob {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-6px); }
-}
-
-.avatar-error {
-    color: var(--state-danger);
-    font-size: 0.95rem;
-    font-weight: 800;
-    margin: 0;
-}
-
-/* ── Voyage ──────────────────────────────────────────────── */
-.sd-voyage {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-}
-
-.sd-voyage-head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-3);
-}
-
-/* The count is the voyage's headline number: large, in the sun's deep ink. */
-.sd-voyage-count {
-    margin: 0;
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    color: var(--ink-700);
-    font-weight: 800;
-}
-
-.sd-voyage-count strong {
-    color: var(--ink-900);
-    font-size: clamp(2.4rem, 4vw, 3rem);
-    font-weight: 900;
-    line-height: 0.9;
-}
-
-.sd-voyage-count span {
-    white-space: nowrap;
-}
-
-/* The way into the game: the largest button on the page. */
-.sd-play-button {
-    --book-drop: 8px;
-    width: 100%;
-    height: 64px;
-    border-radius: 20px;
-    font-size: 22px;
-    gap: 12px;
-}
-
-.sd-play-note {
-    margin: calc(var(--space-3) * -1) 0 0;
-    color: var(--ink-700);
-    font-size: 0.95rem;
-    font-weight: 800;
-    text-align: center;
-}
-
-/* ── Scene games ─────────────────────────────────────────── */
-/* The games the puzzles have unlocked: raised cards, because each is pressed. */
-.sd-scene-games {
-    margin-top: var(--space-5);
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: var(--space-5);
-}
-
-.sd-scene-game {
-    --book-fill: var(--book-paper);
-    --book-drop: 8px;
-    position: relative;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto;
-    column-gap: var(--space-4);
-    align-items: center;
-    padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
-    border: 0;
-    border-radius: 22px;
-    background: transparent;
-    font-family: var(--font-body);
-    text-align: left;
-    cursor: pointer;
-}
-
-.sd-scene-game:not(:disabled):hover {
-    --book-fill: var(--book-chip);
-}
-
-.sd-scene-game-disc {
-    --book-fill: var(--book-chip-deep);
-    grid-row: 1 / 3;
-    position: relative;
-    width: 66px;
-    height: 66px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-}
-
-.sd-scene-game-name {
-    align-self: end;
-    font-size: 1.2rem;
-    font-weight: 900;
+    margin: 0 0 0.25rem;
     color: var(--navy-700);
-    line-height: 1.15;
+    font-family: var(--font-body);
+    font-size: clamp(1.5rem, 3vw, 1.9rem);
+    font-weight: 900;
 }
 
-.sd-scene-game-pitch {
-    align-self: start;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 2px;
-    font-size: 1rem;
-    font-weight: 900;
+/* ── Voyage Summary ──────────────────────────────────────── */
+/* Matkakirja is kept quiet the same way as Reppu: a plain list with dotted
+ * rules, discs in a hairline and flat status tags. No row is outlined or
+ * raised, because none of them can be pressed. Scoped to .voyage-log because
+ * .voyage-summary is also used on the teacher's side and page CSS is global. */
+.voyage-log .voyage-summary {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
     color: var(--ink-900);
 }
 
-.sd-scene-game:disabled {
-    opacity: 0.55;
-    cursor: default;
+.voyage-log .voyage-summary strong {
+    color: var(--navy-700);
 }
 
-/* ── Backpack ────────────────────────────────────────────── */
-.sd-backpack-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: var(--space-5);
-    row-gap: var(--space-1);
-}
-
-.sd-backpack-lead {
-    margin: 0;
-    color: var(--ink-700);
-    font-size: 1rem;
-    font-weight: 700;
-}
-
-/* Four slots, one per item: a found item sits in its slot at the size it was
- * drawn, a missing one leaves the slot empty with a question mark. */
-.sd-backpack-grid {
-    margin: var(--space-6) 0 0;
-    padding: 0;
-    list-style: none;
+/* ── Level list ──────────────────────────────────────────── */
+.level-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-5);
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 0.25rem 2rem;
+    margin-top: 0.75rem;
 }
 
-@media (max-width: 760px) {
-    .sd-backpack-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        row-gap: var(--space-6);
-    }
-}
-
-.sd-item {
-    display: flex;
-    flex-direction: column;
+.level-card {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--space-1);
-    text-align: center;
+    column-gap: 0.85rem;
+    padding: 0.6rem 0;
+    border-bottom: 3px dotted rgba(58, 42, 16, 0.32);
 }
 
-.sd-item-slot {
+/* The number sits in the same disc as a Reppu item. */
+.level-number {
     --book-fill: var(--book-chip);
     position: relative;
-    width: 128px;
-    height: 128px;
-    margin-bottom: var(--space-2);
-    border-radius: 50%;
+    width: 40px;
+    height: 40px;
     display: grid;
     place-items: center;
-}
-
-.sd-item--missing .sd-item-slot {
-    --book-fill: var(--book-chip-deep);
-}
-
-.sd-item-mark {
-    color: var(--ink-650);
-    font-size: 2.6rem;
+    font-family: var(--font-body);
+    font-size: 20px;
     font-weight: 900;
+    line-height: 1;
+    color: var(--navy-700);
+    border-radius: var(--radius-round);
 }
 
-.sd-item-name {
-    color: var(--ink-900);
-    font-size: 1.1rem;
+.level-incomplete .level-number { color: var(--ink-500); }
+
+/* On a phone "Pohjoisnapa" beside HYVÄKSYTTY is wider than the row: the name
+ * breaks at its soft hyphen (LEVELS in StudentDashboard.jsx) instead of pushing
+ * the badge off the sheet. manual, not auto: a browser with no Finnish
+ * hyphenation dictionary (Chrome on Windows) broke it as "Pohjoisna" / "pa". */
+.level-name {
+    font-size: 17px;
     font-weight: 900;
+    hyphens: manual;
+    overflow-wrap: break-word;
 }
 
-.sd-item--missing .sd-item-name {
-    color: var(--ink-650);
-    font-weight: 800;
+.level-complete .level-name,
+.level-reviewed .level-name { color: var(--navy-700); }
+.level-resubmit .level-name { color: var(--state-resubmit-ink); }
+.level-incomplete .level-name { color: rgba(30, 58, 95, 0.5); }
+
+/* Status tag: a flat colour block, never outlined, so it does not read as a
+ * button. */
+.level-badge {
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 4px 11px;
+    border-radius: 10px;
 }
 
-.sd-item-desc {
-    max-width: 24ch;
-    color: var(--ink-700);
-    font-size: 0.92rem;
-    font-weight: 700;
-    line-height: 1.4;
+.badge-incomplete {
+    background: var(--book-chip);
+    color: var(--ink-500);
+}
+
+/* Status colours come from the --state-* tokens, the same ones the teacher's
+ * progress rail uses: one status, one colour on both sides. --book-hint is the
+ * puzzle's hint and means something else. */
+.badge-resubmit {
+    background: color-mix(in srgb, var(--state-resubmit) 16%, transparent);
+    color: var(--state-resubmit-ink);
+}
+
+.badge-complete {
+    background: var(--book-sun);
+    color: var(--navy-700);
+}
+
+.badge-reviewed {
+    background: #cfe6c4;
+    color: var(--state-reviewed);
+}
+
+/* ── Rewards Grid ────────────────────────────────────────── */
+.rewards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
 }
 
 /* ── States ──────────────────────────────────────────────── */
 .empty-message {
-    color: var(--ink-700);
+    color: #9E7A2A;
     font-style: italic;
-    text-align: center;
-    padding: var(--space-4) 0;
+    font-size: 1rem;
+    opacity: 0.75;
+    margin: 0.75rem 0 0;
 }
 
 .loading-text {
-    color: var(--navy-700);
-    font-size: 1.2rem;
-    font-weight: 800;
+    color: #9E7A2A;
+    font-style: italic;
+    font-size: 1.1rem;
     text-align: center;
-    padding: var(--space-8) 0;
+    margin-top: 4rem;
 }
 
-/* ── Pressed ─────────────────────────────────────────────── */
-/* As in the puzzle scene: a pressed shape drops onto its shadow, and the
- * shadow goes. A disabled button stays down and faded. */
-.play-button:not(:disabled):active,
-.student-dashboard .logout-button:active,
-.change-avatar-button:active,
-.sd-scene-game:not(:disabled):active,
+/* ── Play Button Disabled ────────────────────────────────── */
+/* Disabled, as KÄYTÄ in the puzzle scene: faded and already pressed down. */
 .play-button:disabled {
-    transform: translate(calc(var(--book-drop) * 0.65), calc(var(--book-drop) * 0.75));
-}
-
-.play-button:not(:disabled):active::after,
-.student-dashboard .logout-button:active::after,
-.change-avatar-button:active::after,
-.sd-scene-game:not(:disabled):active::after,
-.play-button:disabled::after {
-    display: none;
-}
-
-.play-button:disabled {
-    opacity: 0.55;
+    opacity: 0.4;
     cursor: not-allowed;
 }
 
-.play-button:focus-visible,
-.student-dashboard .logout-button:focus-visible,
-.change-avatar-button:focus-visible,
-.sd-scene-game:focus-visible {
-    outline: 3px solid var(--navy-700);
-    outline-offset: 3px;
+/* ── Buddy Selection Section ─────────────────────────────── */
+/* Until a buddy is chosen the section breathes: its drop slides out and back. */
+.buddy-selection-section--prominent::after {
+    animation: prominentPulse 2.4s 0.6s ease-in-out infinite;
 }
 
-/* ── Phone ───────────────────────────────────────────────── */
-@media (max-width: 600px) {
-    .student-header-boat {
-        width: 34px;
-    }
+@keyframes prominentPulse {
+    0%, 100% { transform: translate(calc(var(--book-drop) * 1.5), calc(var(--book-drop) * 1.75)); }
+    50%       { transform: translate(calc(var(--book-drop) * 2.2), calc(var(--book-drop) * 2.5)); }
+}
 
-    .sd-header-name {
+.buddy-current {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0 0.5rem 0.5rem;
+}
+
+.change-avatar-button {
+    width: fit-content;
+}
+
+/* ── Buddy Picker ────────────────────────────────────────── */
+/* The picker itself is components/camp/BuddyPicker (the camp's beach in the
+ * camp's frame); only its save error is styled here. */
+.avatar-error {
+    color: #8B1A1A;
+    font-size: 0.9rem;
+    margin: 0 0 0.75rem;
+}
+
+/* ── Animation ───────────────────────────────────────────── */
+/* ── Mobile: Compact Nav Bar ───────────────────────────── */
+@media (max-width: 600px) {
+    .student-header {
+        padding: 0.75rem 1rem;
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+    }
+    .student-header h1 {
+        gap: 0.5rem;
+        font-size: 1.05rem;
+    }
+    .student-header h1 span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+    }
+    .student-header-boat {
+        width: 30px;
+    }
+    .header-right {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+        flex-shrink: 0;
+    }
+    /* The greeting gives way on a phone; the buddy's face (a span too) stays. */
+    .header-right span:not(.buddy-icon) {
         display: none;
     }
-
-    .student-dashboard .logout-button {
-        padding: 8px 12px;
-        font-size: 15px;
-    }
-
-    .sd-item-slot {
-        width: 116px;
-        height: 116px;
+    .student-header .play-button,
+    .student-header .logout-button {
+        padding: 7px 12px;
+        font-size: 14px;
     }
 }
 
-@media (max-width: 420px) {
-    /* The door alone says it on the smallest screens; the words stay for
-       screen readers. */
-    .student-dashboard .logout-button {
-        font-size: 0;
-        gap: 0;
-        padding: 8px;
+/* On a phone the buddy and the two buttons leave the page name about 50px,
+ * which showed "Ma…". The sailboat stands for it; the name stays for a screen
+ * reader. */
+@media (max-width: 480px) {
+    .student-header h1 span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
     }
+}
+
+@keyframes cardRise {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 /* ── Popup Window ───────────────────────────────────────── */
@@ -578,5 +483,199 @@
         width: 28px;
         height: 28px;
         font-size: 16px;
+    }
+}
+/* ── Reppu and the scene mini-games ──────────────────────── */
+/* These two sections carry the puzzle-scene surface rather than the page's
+ * older gold-bordered cards: an item keeps the icon disc it has in the tray
+ * the pupil picks it from. Frames are --line-500, never gold.
+ * Prefixed sd- because page CSS is global. */
+
+.sd-backpack-lead {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink-900);
+}
+
+/* Reppu is kept quiet on purpose: the scene games above it are what the pupil
+ * comes here for, and an item only matters again inside a scene. So it is a
+ * plain two-column list -- dotted rules, no outlines, no drops, small discs. */
+.sd-backpack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 0.25rem 2rem;
+    margin-top: 0.75rem;
+}
+
+.sd-item {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    align-items: center;
+    /* A row beside a taller neighbour stretches; keep name and line together. */
+    align-content: center;
+    column-gap: 0.85rem;
+    padding: 0.6rem 0;
+    border-bottom: 3px dotted rgba(58, 42, 16, 0.32);
+}
+
+.sd-item--missing {
+    opacity: 0.6;
+}
+
+.sd-item-disc {
+    --book-fill: var(--book-chip);
+    position: relative;
+    grid-row: span 2;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    color: var(--navy-700);
+    border-radius: var(--radius-round);
+}
+
+.sd-item-mark {
+    font-family: var(--font-body);
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--ink-700);
+}
+
+.sd-item-name {
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--navy-700);
+}
+
+.sd-item-desc {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink-700);
+}
+
+/* The scene games are the one thing on the page meant to be pressed, so they
+ * are the raised cards. */
+.sd-scene-games-section .rewards-grid {
+    gap: 24px;
+}
+
+.sd-scene-game {
+    --book-fill: var(--book-paper);
+    --book-drop: 8px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 34px;
+    padding: 22px 16px 18px;
+    font-family: var(--font-body);
+    border: 0;
+    border-radius: 22px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.sd-scene-game:not(:disabled):hover {
+    --book-fill: var(--book-chip);
+}
+
+.sd-scene-game-disc {
+    --book-fill: var(--book-chip-deep);
+    position: relative;
+    width: 62px;
+    height: 62px;
+    display: grid;
+    place-items: center;
+    color: var(--navy-700);
+    border-radius: var(--radius-round);
+}
+
+.sd-scene-game-name {
+    font-family: var(--font-body);
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--navy-700);
+}
+
+.sd-scene-game-pitch {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink-700);
+}
+
+.sd-scene-game:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+/* ── Pressed ─────────────────────────────────────────────── */
+/* As in the puzzle scene: a pressed shape drops onto its shadow, and the
+ * shadow goes. A disabled Pelaa stays down. */
+.play-button:not(:disabled):active,
+.student-dashboard .logout-button:active,
+.change-avatar-button:active,
+.sd-scene-game:not(:disabled):active,
+.play-button:disabled {
+    transform: translate(calc(var(--book-drop) * 0.65), calc(var(--book-drop) * 0.75));
+}
+
+.play-button:not(:disabled):active::after,
+.student-dashboard .logout-button:active::after,
+.change-avatar-button:active::after,
+.sd-scene-game:not(:disabled):active::after,
+.play-button:disabled::after {
+    display: none;
+}
+
+.play-button:focus-visible,
+.student-dashboard .logout-button:focus-visible,
+.change-avatar-button:focus-visible,
+.sd-scene-game:focus-visible {
+    outline: 3px solid var(--navy-700);
+    outline-offset: 3px;
+}
+
+/* ── Phone: a tighter page ───────────────────────────────── */
+@media (max-width: 600px) {
+    .student-content {
+        gap: 1.75rem;
+        padding-top: 1.5rem;
+    }
+
+    .student-dashboard .dashboard-section {
+        padding: 1.4rem 1.25rem 1.5rem;
+    }
+
+    .buddy-current {
+        gap: 0.4rem;
+        padding: 0 0 0.25rem;
+    }
+
+    /* Two by two: stacked, the four games were a screen and a half of scrolling. */
+    .sd-scene-games-section .rewards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 16px;
+    }
+
+    .sd-scene-game {
+        gap: 0.35rem;
+        padding: 16px 6px 14px;
+    }
+
+    .sd-scene-game-disc {
+        width: 52px;
+        height: 52px;
+    }
+
+    .sd-scene-game-name {
+        font-size: 15px;
+        line-height: 1.2;
+    }
+
+    .sd-scene-game-pitch {
+        font-size: 14px;
     }
 }

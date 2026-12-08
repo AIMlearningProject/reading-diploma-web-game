@@ -10,8 +10,6 @@ import homeBG from '../assets/HomeBG1.jpg'
 import siteBoat from '../assets/siteBoat.png'
 import playIcon from '../assets/icons/play.png'
 import swapIcon from '../assets/icons/swap_pair.png'
-import doorIcon from '../assets/icons/door.png'
-import VoyageRoute from '../components/voyage/VoyageRoute'
 import SceneGameModal from '../components/minigames/SceneGameModal'
 import items from '../game/data/items'
 import { miniGameById } from '../game/data/miniGames'
@@ -21,6 +19,19 @@ import {
     fetchRewards,
     updateUserAvatar,
 } from '../services/api'
+
+// ­ is a soft hyphen: where a long name breaks when a phone row is too
+// narrow for it, see .level-name.
+const LEVELS = [
+    { level: 1, name: 'Pohjois­napa' },
+    { level: 2, name: 'Eurooppa' },
+    { level: 3, name: 'Aasia' },
+    { level: 4, name: 'Pohjois-Amerikka' },
+    { level: 5, name: 'Etelä-Amerikka' },
+    { level: 6, name: 'Afrikka' },
+    { level: 7, name: 'Oseania' },
+    { level: 8, name: 'Etelä­manner' },
+]
 
 function StudentDashboard() {
     const { user, logout, checkAuth } = useAuth()
@@ -76,6 +87,11 @@ function StudentDashboard() {
         }
     }
 
+    const getStatus = (level) => {
+        const entry = progress.find(p => p.level === level)
+        return entry?.level_status ?? 'incomplete'
+    }
+
     // The backpack and the scene mini-games share the rewards table;
     // reward_type is what tells them apart.
     const ownedItemIds = new Set(
@@ -90,6 +106,13 @@ function StudentDashboard() {
     const hasBuddy = !!user?.avatar
     const showPicker = !hasBuddy || buddySelecting
 
+    const statusFi = {
+        "incomplete": "Kesken",
+        "complete": "Suoritettu",
+        "resubmit": "X Hylätty",
+        "reviewed": "✓ Hyväksytty"
+    }
+
     return (
         <div
             className="student-dashboard"
@@ -103,137 +126,153 @@ function StudentDashboard() {
                 </h1>
                 <div className="header-right">
                     {hasBuddy && <BuddyIcon buddyId={user.avatar} size={38} />}
-                    <span className="sd-header-name">{user?.name}</span>
+                    <span>{hasBuddy
+                        ? <>matkustaa <strong>{user?.name}</strong> kanssa!</>
+                        : <>Tervetuloa, {user?.name}</>
+                    }</span>
+                    {/* The ink play icon, not the ▶ character: phones draw that
+                        as a coloured emoji. */}
+                    <button
+                        className="play-button sd-play-button ink-shape ink-shape--thin ink-drop"
+                        onClick={hasBuddy ? handlePlay : undefined}
+                        disabled={!hasBuddy}
+                        title={hasBuddy ? undefined : 'Valitse ensin seikkailukaveri'}
+                    >
+                        <InkIcon src={playIcon} size={20} />
+                        Pelaa
+                    </button>
                     <button className="logout-button ink-shape ink-shape--thin ink-drop" onClick={handleLogout}>
-                        <InkIcon src={doorIcon} size={26} />
                         Kirjaudu ulos
                     </button>
                 </div>
             </header>
 
-            {loading ? (
-                <p className="loading-text">Ladataan...</p>
-            ) : (
-                <main className="student-content">
-                    {/* The camp's sign is the camp's title, before a buddy is picked
-                        (BuddyPicker) and after (CampScene), in the same place. */}
-                    <section className={`sd-camp${hasBuddy ? '' : ' sd-camp--picking'}`} aria-label="Seikkailuleiri">
-                        {showPicker ? (
-                            <BuddyPicker selected={selectedBuddy} onSelect={setSelectedBuddy}>
-                                {buddyError && <p className="avatar-error">{buddyError}</p>}
-                                <button
-                                    className="play-button ink-shape ink-shape--thin ink-drop"
-                                    onClick={handleBuddySave}
-                                    disabled={!selectedBuddy || buddySaving}
-                                >
-                                    {buddySaving ? 'Tallennetaan...' : 'Tallenna'}
-                                </button>
-                                {buddySelecting && (
-                                    <button className="change-avatar-button ink-shape ink-shape--thin ink-drop" onClick={() => setBuddySelecting(false)}>
-                                        Peruuta
-                                    </button>
-                                )}
-                            </BuddyPicker>
-                        ) : (
-                            <CampScene
-                                buddy={user.avatar}
-                                buddyName={BUDDIES.find(b => b.id === user.avatar)?.name ?? user.avatar}
-                                playerName={user.name}
-                            >
-                                <button
-                                    className="change-avatar-button ink-shape ink-shape--thin ink-drop"
-                                    onClick={() => {
-                                        setSelectedBuddy(user.avatar)
-                                        setBuddySelecting(true)
-                                    }}
-                                >
-                                    <InkIcon src={swapIcon} size={20} />
-                                    Kutsu toinen kaveri
-                                </button>
-                            </CampScene>
-                        )}
-                    </section>
-
-                    <section className="dashboard-section ink-shape ink-drop sd-voyage" aria-labelledby="sd-voyage-title">
-                        <div className="sd-voyage-head">
-                            <h2 id="sd-voyage-title">Matkakirja</h2>
-                            <p className="sd-voyage-count">
-                                <strong>{completedCount}</strong>
-                                <span>/ 8 matkaa tehty</span>
-                            </p>
-                        </div>
-                        {/* The ink play icon, not the ▶ character: phones draw that
-                            as a coloured emoji. */}
-                        <button
-                            className="play-button sd-play-button ink-shape ink-shape--thin ink-drop"
-                            onClick={hasBuddy ? handlePlay : undefined}
-                            disabled={!hasBuddy}
-                        >
-                            <InkIcon src={playIcon} size={20} />
-                            {completedCount > 0 || progress.some(p => p.current_progress > 0) ? 'Jatka matkaa' : 'Aloita matka'}
-                        </button>
-                        {!hasBuddy && <p className="sd-play-note">Valitse ensin seikkailukaveri leiriin.</p>}
-                        <VoyageRoute progress={progress} />
-                    </section>
-
-                    {sceneGames.length > 0 && (
-                        <section className="dashboard-section ink-shape ink-drop sd-scene-games-section">
-                            <h2>Kohtausten pelit</h2>
-                            <div className="sd-scene-games">
-                                {sceneGames.map(({ id, game }) => (
-                                    <button
-                                        key={id}
-                                        type="button"
-                                        className="sd-scene-game ink-shape ink-shape--thin ink-drop"
-                                        disabled={!game.module}
-                                        onClick={() => setOpenSceneGame(game)}
+            <div className="student-content">
+                {loading ? (
+                    <p className="loading-text">Ladataan...</p>
+                ) : (
+                    <>
+                        <section className={`dashboard-section ink-shape ink-drop buddy-selection-section${hasBuddy ? '' : ' buddy-selection-section--prominent'}`}>
+                            {/* The camp's sign is the section's title, before a buddy is
+                                picked (BuddyPicker) and after (CampScene), in the same place. */}
+                            {showPicker ? (
+                                <div className="buddy-current">
+                                    <BuddyPicker selected={selectedBuddy} onSelect={setSelectedBuddy}>
+                                        {buddyError && <p className="avatar-error">{buddyError}</p>}
+                                        <button
+                                            className="play-button ink-shape ink-shape--thin ink-drop"
+                                            onClick={handleBuddySave}
+                                            disabled={!selectedBuddy || buddySaving}
+                                        >
+                                            {buddySaving ? 'Tallennetaan...' : 'Tallenna'}
+                                        </button>
+                                        {buddySelecting && (
+                                            <button className="logout-button ink-shape ink-shape--thin ink-drop" onClick={() => setBuddySelecting(false)}>
+                                                Peruuta
+                                            </button>
+                                        )}
+                                    </BuddyPicker>
+                                </div>
+                            ) : (
+                                <div className="buddy-current">
+                                    <CampScene
+                                        buddy={user.avatar}
+                                        buddyName={BUDDIES.find(b => b.id === user.avatar)?.name ?? user.avatar}
+                                        playerName={user.name}
                                     >
-                                        <span className="sd-scene-game-disc ink-shape ink-shape--round ink-shape--thin">
-                                            <InkIcon src={game.icon} size={34} />
-                                        </span>
-                                        <span className="sd-scene-game-name">{game.name}</span>
-                                        <span className="sd-scene-game-pitch">
-                                            {game.module ? <><InkIcon src={playIcon} size={20} />Pelaa</> : 'Tulossa pian'}
-                                        </span>
-                                    </button>
-                                ))}
+                                        <button
+                                            className="change-avatar-button ink-shape ink-shape--thin ink-drop"
+                                            onClick={() => {
+                                                setSelectedBuddy(user.avatar)
+                                                setBuddySelecting(true)
+                                            }}
+                                        >
+                                            <InkIcon src={swapIcon} size={20} />
+                                            Kutsu toinen kaveri
+                                        </button>
+                                    </CampScene>
+                                </div>
+                            )}
+                        </section>
+
+                        <section className="dashboard-section ink-shape ink-drop voyage-log">
+                            <h2>Matkakirja</h2>
+                            <p className="voyage-summary">
+                                Olet suorittanut <strong>{completedCount}</strong> / <strong>8</strong> matkaa
+                            </p>
+                            <div className="level-grid">
+                                {LEVELS.map(({ level, name }) => {
+                                    const levelStat = getStatus(level)
+                                    return (
+                                        <div key={level} className={`level-card level-${levelStat}`}>
+                                            <span className="level-number ink-shape ink-shape--round ink-shape--hair">{level}</span>
+                                            <span className="level-name">{name}</span>
+                                            <span className={`level-badge badge-${levelStat}`}>
+                                                {statusFi[levelStat] ?? levelStat}
+                                            </span>
+                                        </div>
+                                    )
+                                })}
                             </div>
                         </section>
-                    )}
 
-                    <section className="dashboard-section ink-shape ink-drop sd-backpack-section">
-                        <div className="sd-backpack-head">
+                        {sceneGames.length > 0 && (
+                            <section className="dashboard-section ink-shape ink-drop sd-scene-games-section">
+                                <h2>Kohtausten pelit</h2>
+                                <div className="rewards-grid">
+                                    {sceneGames.map(({ id, game }) => (
+                                        <button
+                                            key={id}
+                                            type="button"
+                                            className="sd-scene-game ink-shape ink-shape--thin ink-drop"
+                                            disabled={!game.module}
+                                            onClick={() => setOpenSceneGame(game)}
+                                        >
+                                            <span className="sd-scene-game-disc ink-shape ink-shape--round ink-shape--thin">
+                                                <InkIcon src={game.icon} size={34} />
+                                            </span>
+                                            <span className="sd-scene-game-name">{game.name}</span>
+                                            <span className="sd-scene-game-pitch">
+                                                {game.module ? 'Pelaa' : 'Tulossa pian'}
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+
+                        <section className="dashboard-section ink-shape ink-drop sd-backpack-section">
                             <h2>Reppu</h2>
                             <p className="sd-backpack-lead">
                                 Esineitä löytyy matkan varrelta. Jollakin toisella mantereella niistä on apua.
                             </p>
-                        </div>
-                        <ul className="sd-backpack-grid">
-                            {items.map((item) => {
-                                const isOwned = ownedItemIds.has(item.id)
-                                return (
-                                    <li
-                                        key={item.id}
-                                        className={`sd-item${isOwned ? '' : ' sd-item--missing'}`}
-                                    >
-                                        <span className="sd-item-slot ink-shape ink-shape--round ink-shape--thin">
-                                            {isOwned ? (
-                                                <InkIcon src={item.icon[96]} size={96} />
-                                            ) : (
-                                                <span className="sd-item-mark" aria-hidden="true">?</span>
-                                            )}
-                                        </span>
-                                        <span className="sd-item-name">
-                                            {isOwned ? item.name : 'Vielä löytämättä'}
-                                        </span>
-                                        {isOwned && <span className="sd-item-desc">{item.desc}</span>}
-                                    </li>
-                                )
-                            })}
-                        </ul>
-                    </section>
-                </main>
-            )}
+                            <div className="sd-backpack-grid">
+                                {items.map((item) => {
+                                    const isOwned = ownedItemIds.has(item.id)
+                                    return (
+                                        <div
+                                            key={item.id}
+                                            className={`sd-item${isOwned ? '' : ' sd-item--missing'}`}
+                                        >
+                                            <span className="sd-item-disc ink-shape ink-shape--round ink-shape--hair">
+                                                {isOwned ? (
+                                                    <InkIcon src={item.icon[28]} size={28} />
+                                                ) : (
+                                                    <span className="sd-item-mark">?</span>
+                                                )}
+                                            </span>
+                                            <span className="sd-item-name">
+                                                {isOwned ? item.name : 'Vielä löytämättä'}
+                                            </span>
+                                            {isOwned && <span className="sd-item-desc">{item.desc}</span>}
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        </section>
+                    </>
+                )}
+            </div>
             {openSceneGame && (
                 <SceneGameModal game={openSceneGame} buddy={user?.avatar} onClose={() => setOpenSceneGame(null)} />
             )}
