@@ -427,13 +427,14 @@ function StudentManager({ onSummaryChange }) {
                                 const submissions = submissionsMap[s.id]
                                 const isExpanded = expandedId === s.id
                                 // The squares are colour, so the states they hold are
-                                // also said in words under the name.
+                                // also said in words under the name. Answers waiting
+                                // for review are said by the chip beside it instead.
                                 const stateCounts = {}
                                 for (const { level } of LEVELS) {
                                     const state = stateOf(s.id, level)
                                     stateCounts[state] = (stateCounts[state] || 0) + 1
                                 }
-                                const railSummary = ['complete', 'reviewed', 'resubmit']
+                                const railSummary = ['reviewed', 'resubmit']
                                     .filter(key => stateCounts[key])
                                     .map(key => `${LEVEL_STATUS_LABEL[key]} ${stateCounts[key]}`)
                                     .join(' · ')
@@ -449,10 +450,14 @@ function StudentManager({ onSummaryChange }) {
                                                 <span className="td-student-line">
                                                     <strong>{s.name}</strong>
                                                     {stateCounts.complete > 0 && (
-                                                        <span className="td-review-chip">Tarkistettavana</span>
+                                                        <span className="td-review-chip">
+                                                            Tarkistettavana{stateCounts.complete > 1 && ` ${stateCounts.complete}`}
+                                                        </span>
                                                     )}
                                                 </span>
-                                                <span className="td-student-summary">{railSummary || 'Ei suorituksia vielä'}</span>
+                                                {(railSummary || !stateCounts.complete) && (
+                                                    <span className="td-student-summary">{railSummary || 'Ei suorituksia vielä'}</span>
+                                                )}
                                             </button>
                                             <select
                                                 className="grade-select"
