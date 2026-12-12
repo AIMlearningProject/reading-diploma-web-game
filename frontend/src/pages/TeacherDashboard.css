@@ -1217,9 +1217,7 @@ td[data-label="Toiminnot"] {
     cursor: pointer;
     font-size: var(--fs-body-sm);
     font-family: var(--font-body);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-weight: 800;
     transition: all 0.15s;
 }
 
@@ -1239,11 +1237,9 @@ td[data-label="Toiminnot"] {
     color: var(--ink-700);
     padding: 0.6rem var(--space-4);
     border-radius: var(--radius-md);
-    text-transform: uppercase;
     font-size: var(--fs-body-sm);
     font-family: var(--font-body);
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-weight: 800;
     cursor: pointer;
     transition: all 0.2s ease;
 }

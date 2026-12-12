@@ -1,22 +1,57 @@
-/* The teacher's profile view (TeacherProfileCard.jsx): who they are, the
- * student transfers and the account's removal, one sheet each. The sheet is
- * paper.css's; see TeacherDashboard.css for the shape law these rules keep. */
+/* The teacher's profile view (TeacherProfileCard.jsx): who they are across
+ * the full width, then the two errands, the student transfers and the
+ * account's removal, side by side. The sheet is paper.css's; see
+ * TeacherDashboard.css for the shape law these rules keep. */
 
 .td-profile {
     display: grid;
     gap: var(--space-5);
-    max-width: 720px;
+}
+
+.td-profile-errands {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+}
+
+@media (max-width: 760px) {
+    .td-profile-errands {
+        grid-template-columns: 1fr;
+    }
 }
 
 .teacher-dashboard .td-profile-card h2 {
     margin-bottom: var(--space-2);
 }
 
+/* The initial on navy, name and address beside it, the one action at the
+ * far end of the row. */
 .profile-view {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.td-profile-initial {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    border-radius: var(--radius-round);
+    background: var(--navy-700);
+    color: var(--parchment-000);
+    font-size: 1.5rem;
+    font-weight: 900;
+}
+
+.profile-info {
+    display: flex;
+    flex: 1 1 200px;
     flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-1);
+    gap: 0.2rem;
+    min-width: 0;
 }
 
 /* The name in Nunito: the wordmark is the one place the display face goes. */
@@ -24,7 +59,7 @@
     margin: 0;
     color: var(--navy-700);
     font-family: var(--font-body);
-    font-size: 1.6rem;
+    font-size: 1.35rem;
     font-weight: 900;
     line-height: 1.2;
 }
@@ -33,6 +68,7 @@
     margin: 0;
     color: var(--ink-700);
     font-size: var(--fs-body-sm);
+    overflow-wrap: anywhere;
 }
 
 .td-profile-text {
@@ -48,10 +84,9 @@
 }
 
 .edit-profile-button {
-    margin-top: var(--space-4);
     min-height: 34px;
     padding: var(--space-2) var(--space-4);
-    background: transparent;
+    background: var(--parchment-100);
     border: var(--border-hairline) solid var(--brass-500);
     border-radius: var(--radius-md);
     color: var(--navy-700);
@@ -63,7 +98,7 @@
 }
 
 .edit-profile-button:hover {
-    background: rgba(196, 151, 58, 0.14);
+    background: var(--parchment-200);
 }
 
 .profile-edit {

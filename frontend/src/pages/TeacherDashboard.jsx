@@ -16,7 +16,7 @@ import { BooksProvider } from '../contexts/BooksContext'
 const VIEWS = [
     { key: 'class', label: 'Luokka', title: 'Luokka' },
     { key: 'books', label: 'Kirjat', title: 'Kirjat' },
-    { key: 'profile', label: 'Oma profiili', title: 'Oma profiili' }
+    { key: 'profile', label: 'Oma profiili', title: 'Oma profiili', lead: 'Hallinnoi opettajatunnustasi ja oppilaiden siirtopyyntöjä.' }
 ]
 
 function TeacherDashboard() {
@@ -90,7 +90,7 @@ function TeacherDashboard() {
             <main className="td-main">
                 <header className="td-main-head">
                     <h1>{current.title}</h1>
-                    {view === 'class' && <p>Tervetuloa, {user?.name || user?.email}.</p>}
+                    {view === 'class' ? <p>Tervetuloa, {displayName}.</p> : current.lead && <p>{current.lead}</p>}
                 </header>
 
                 <AccountDeletionPopup
