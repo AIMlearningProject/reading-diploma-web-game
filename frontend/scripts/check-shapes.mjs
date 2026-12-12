@@ -7,7 +7,8 @@
 //
 // Three rules, checked over the teacher-side stylesheets:
 //
-//   1. RADIUS  Only 0, --radius-md, --radius-pill and --radius-round appear.
+//   1. RADIUS  Only 0, --radius-md, --radius-card (pupil cards), --radius-pill
+//              and --radius-round appear.
 //   2. BOX     A rule may not have both a full border and a non-zero radius
 //              unless its selector is something you click, type into, or look
 //              at as an image or a marker. Containers group with a ground of
@@ -40,6 +41,8 @@ const RADII = new Set([
     'var(--radius-md)',
     'var(--radius-pill)',
     'var(--radius-round)',
+    // the pupil cards on the class view: a card apart, not a box round a group
+    'var(--radius-card)',
     // the one tab shape: rounded at the top, square where it meets its rule
     'var(--radius-md) var(--radius-md) 0 0'
 ])
@@ -49,7 +52,7 @@ const RADII = new Set([
 const MAY_BE_A_BOX = [
     /button/i, /btn/i, /select/i, /input/i, /\.book-tab/, /\.continent-chip/,
     /\.avatar-option/, /\.pager/, /\.copy-/, /\.tr-popup-close/,
-    /\.status-legend-toggle/, /\.td-cell/,                 // click
+    /\.status-legend-toggle/, /\.td-cell/, /\.td-search/,  // click, type
     /\.voyage-rail/, /\.voyage-leg/, /\.student-count/, /\.status-legend-who/,
     /\.diploma-books-flag/, /\.node-row-index/, /\.continent-chip-level/,
     /\.status-legend-mark/, /\.gmail-g/, /\.avatar-check/, /\.avatar-badge/,
@@ -120,4 +123,4 @@ if (problems.length > 0) {
     console.error(`\n${problems.length} shape ${problems.length === 1 ? 'problem' : 'problems'}. The law is at the top of pages/TeacherDashboard.css.`)
     process.exit(1)
 }
-console.log(`Shape law holds across ${FILES.length} stylesheets: 4 radius values, no box that is not interactive, one 34px control baseline.`)
+console.log(`Shape law holds across ${FILES.length} stylesheets: 5 radius values, no box that is not interactive, one 34px control baseline.`)

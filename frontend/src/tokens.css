@@ -152,6 +152,8 @@
     --radius-xl   : 8px;
     --radius-pill : 20px;
     --radius-round: 50%;
+    /* The pupil cards on the teacher's class view. */
+    --radius-card : 14px;
 
     /* ── Border width ─────────────────────────────────── */
     /* Borders, not shadows, are how this system separates things. A shadow */

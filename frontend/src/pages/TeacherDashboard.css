@@ -16,11 +16,13 @@
  *
  * SHAPE LAW -- enforced by frontend/scripts/check-shapes.mjs, not by memory.
  *
- *   1. Radius has three tiers and no others:
+ *   1. Radius has these tiers and no others:
  *        0                  a surface. This page is paper, not a stack of boxes.
  *        var(--radius-md)   anything clickable, typeable, or an image.
  *        var(--radius-pill), var(--radius-round)
  *                           a marker: a status, a count, a numeral, an avatar.
+ *        var(--radius-card) a pupil's card on the class view: one card apart
+ *                           from the next, never a box round a group.
  *   2. A border says "this is interactive". It is not a way to group. A
  *      container groups with a ground of its own colour and with space; never
  *      with a box, and never with a rule: no hairline under a heading, between
@@ -434,56 +436,95 @@ button.td-stat:focus-visible {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: var(--space-3) var(--space-5);
     margin-bottom: var(--space-4);
 }
 
-/* The search is ruled like every other field on the teacher side. */
+/* A field to type into, so it carries an edge of its own. */
 .td-search {
     flex: 1 1 16rem;
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    max-width: 26rem;
+    max-width: 24rem;
     min-height: 34px;
-    border-bottom: var(--border-frame) solid rgba(196, 151, 58, 0.45);
+    padding: 0 var(--space-3);
+    background: var(--parchment-100);
+    border: var(--border-hairline) solid var(--parchment-400);
+    border-radius: var(--radius-md);
     color: var(--ink-700);
-    transition: border-bottom-color 0.2s;
+    transition: border-color 0.16s, background-color 0.16s;
 }
 
 .td-search:focus-within {
-    border-bottom-color: var(--blue-400);
-}
-
-.td-roster-bar .td-switch {
-    margin: 0;
+    background: var(--page-white);
+    border-color: var(--blue-400);
 }
 
 .td-search input {
     flex: 1;
     min-width: 0;
-    padding: 0.45rem 0.1rem;
+    padding: 0.45rem 0;
     background: transparent;
     border: 0;
     outline: none;
-    color: var(--navy-700);
+    color: var(--navy-800);
     font-family: var(--font-body);
-    font-size: var(--fs-body);
+    font-size: var(--fs-body-sm);
+    font-weight: 700;
+}
+
+/* The filters: pills on a parchment track, the one in use lifted on paper. */
+.td-switch {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    padding: 0.25rem;
+    background: var(--parchment-200);
+    border-radius: var(--radius-pill);
+}
+
+.td-switch-option {
+    min-height: 34px;
+    padding: 0.35rem 0.9rem;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-pill);
+    color: var(--ink-700);
+    font-family: var(--font-body);
+    font-size: var(--fs-body-sm);
+    font-weight: 800;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.td-switch-option:hover {
+    color: var(--navy-800);
+}
+
+.td-switch-option--active,
+.td-switch-option--active:hover {
+    background: var(--page-white);
+    color: var(--navy-800);
+    box-shadow: var(--shadow-tile);
 }
 
 /* ── Roster ──────────────────────────────────────────────── */
-/* One row per pupil: the name and a line of what they have done, the grade,
- * the eight continents as squares, and the way into the pupil's detail. */
+/* One card per pupil, apart from the next by space: the name and a line of
+ * what they have done, the grade, the eight continents as squares, and the
+ * way into the pupil's detail, which opens inside the same card. */
 .td-roster-head,
 .td-student-row {
     display: grid;
     grid-template-columns: minmax(150px, 1fr) 118px auto 92px;
     align-items: center;
     column-gap: var(--space-4);
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--space-5);
 }
 
 .td-roster-head {
+    padding-top: 0;
     padding-bottom: var(--space-2);
     color: var(--ink-700);
     font-size: var(--fs-meta);
@@ -493,34 +534,42 @@ button.td-stat:focus-visible {
 }
 
 .td-roster-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.td-student:nth-child(odd) > .td-student-row {
+.td-student {
     background: var(--parchment-200);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    transition: background-color 0.16s, box-shadow 0.16s;
 }
 
-.td-student-row {
-    transition: background 0.15s;
+.td-student:hover {
+    box-shadow: var(--shadow-tile);
 }
 
-.td-student-row:hover {
-    background: rgba(233, 185, 73, 0.14);
+/* Answers waiting: the card lies on a wash of the sun. */
+.td-student--due {
+    background: color-mix(in srgb, var(--book-sun) 22%, var(--parchment-000));
 }
 
-/* An open pupil: the row turns navy, a header for the detail under it. */
-.td-student--open > .td-student-row,
-.td-student--open:nth-child(odd) > .td-student-row {
-    background: var(--navy-700);
+/* An open pupil: the card turns to white paper and lifts off the sheet. */
+.td-student--open,
+.td-student--open:hover {
+    background: var(--page-white);
+    box-shadow: var(--shadow-card);
 }
 
 .td-student-name {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0;
+    gap: 2px;
     min-width: 0;
     min-height: 34px;
     padding: var(--space-1) 0;
@@ -533,8 +582,8 @@ button.td-stat:focus-visible {
 }
 
 .td-student-name strong {
-    color: var(--navy-700);
-    font-size: var(--fs-body);
+    color: var(--navy-800);
+    font-size: 1.08rem;
     font-weight: 900;
 }
 
@@ -553,39 +602,23 @@ button.td-stat:focus-visible {
 
 /* A pupil with answers waiting: the sun, as the count and the queue above. */
 .td-review-chip {
-    padding: 0.05rem 0.5rem;
+    padding: 0.12rem 0.6rem;
     background: var(--book-sun);
     border-radius: var(--radius-pill);
     color: var(--navy-800);
-    font-size: var(--fs-badge);
+    font-size: var(--fs-micro);
     font-weight: 900;
-    letter-spacing: 0.02em;
-}
-
-.td-student--open .td-student-name strong,
-.td-student--open .td-student-summary,
-.td-student--open .grade-select,
-.td-student--open .td-student-toggle {
-    color: var(--parchment-000);
-}
-
-.td-student--open .grade-select option {
-    color: var(--ink-900);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
 }
 
 .td-student-toggle {
     justify-self: end;
 }
 
-.td-student--open .td-student-toggle {
-    border-color: rgba(253, 251, 244, 0.5);
-}
-
-.td-student--open .td-student-toggle:hover {
-    background: var(--navy-600);
-}
-
 /* ── Continent squares ───────────────────────────────────── */
+/* Flat tiles, told apart by their fill alone. An untouched one is a shade
+ * lighter than the card under it. */
 .td-cells {
     display: grid;
     grid-template-columns: repeat(8, 34px);
@@ -604,7 +637,7 @@ button.td-stat:focus-visible {
     padding: 0;
     display: inline-grid;
     place-items: center;
-    border: var(--border-frame) solid var(--line-300);
+    border: 0;
     border-radius: var(--radius-md);
     background: var(--parchment-000);
     color: var(--ink-500);
@@ -619,28 +652,29 @@ button.td-cell:hover {
     transform: translateY(-2px);
 }
 
+.td-student--open .td-cell--incomplete:not(.td-cell--started) {
+    background: var(--parchment-200);
+}
+
 .td-cell--started {
     background: var(--sky-100);
-    border-color: var(--blue-400);
     color: var(--navy-600);
+    box-shadow: inset 0 0 0 2px var(--blue-400);
 }
 
 .td-cell--complete {
     background: var(--book-sun);
-    border-color: var(--brass-700);
     color: var(--navy-800);
     font-weight: 900;
 }
 
 .td-cell--reviewed {
     background: var(--state-reviewed);
-    border-color: var(--state-reviewed);
     color: var(--page-white);
 }
 
 .td-cell--resubmit {
     background: color-mix(in srgb, var(--state-resubmit) 30%, var(--page-white));
-    border-color: var(--state-resubmit);
     color: var(--state-resubmit-ink);
 }
 
@@ -652,8 +686,7 @@ button.td-cell:hover {
 
 /* ── Pupil detail ────────────────────────────────────────── */
 .td-detail {
-    padding: var(--space-5) var(--space-4) var(--space-6);
-    background: var(--parchment-100);
+    padding: var(--space-3) var(--space-5) var(--space-6);
 }
 
 .td-account {
@@ -743,7 +776,8 @@ button.td-cell:hover {
 
 .td-level {
     padding: var(--space-4);
-    background: var(--parchment-000);
+    background: var(--parchment-100);
+    border-radius: var(--radius-md);
     scroll-margin: var(--space-8);
 }
 
@@ -1813,10 +1847,8 @@ td[data-label="Toiminnot"] {
 }
 
 /* --- Kirjat: the library's list and the class's own, one tab each --------- */
-/* The same segmented switch filters the roster on the class view. */
 
-.book-tabs,
-.td-switch {
+.book-tabs {
     display: inline-flex;
     flex-wrap: wrap;
     gap: var(--space-1);
@@ -1826,8 +1858,7 @@ td[data-label="Toiminnot"] {
 }
 
 /* A segmented switch: the list on screen is the navy segment. */
-.book-tab,
-.td-switch-option {
+.book-tab {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
@@ -1843,16 +1874,13 @@ td[data-label="Toiminnot"] {
     cursor: pointer;
 }
 
-.book-tab:hover,
-.td-switch-option:hover {
+.book-tab:hover {
     color: var(--ink-900);
     background: rgba(196, 151, 58, 0.14);
 }
 
 .book-tab--active,
-.book-tab--active:hover,
-.td-switch-option--active,
-.td-switch-option--active:hover {
+.book-tab--active:hover {
     background: var(--navy-700);
     color: var(--parchment-000);
 }

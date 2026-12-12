@@ -447,7 +447,7 @@ function StudentManager({ onAwaitingReviewChange }) {
                                     .map(key => `${LEVEL_STATUS_LABEL[key]} ${stateCounts[key]}`)
                                     .join(' · ')
                                 return (
-                                    <li key={s.id} id={`td-student-${s.id}`} className={`td-student${isExpanded ? ' td-student--open' : ''}`}>
+                                    <li key={s.id} id={`td-student-${s.id}`} className={`td-student${isExpanded ? ' td-student--open' : ''}${stateCounts.complete > 0 ? ' td-student--due' : ''}`}>
                                         <div className="td-student-row">
                                             <button
                                                 type="button"
