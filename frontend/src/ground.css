@@ -7,7 +7,8 @@
  *   Pupil pages show it nearly in full, under a 15% sky wash: it belongs to
  *   the picture-book side. The welcome page and the pupil's login and sign-up
  *   pages stand inside it at full strength: see scene.css.
- *   Teacher pages calm it under a 90% wash, so tables and forms read cleanly.
+ *   Teacher pages calm it under a wash that runs from sky at the top to
+ *   parchment at the foot, so tables and forms read cleanly.
  *
  * The page passes the picture in as --page-art from its inline style, because a
  * CSS url() into src/assets does not resolve. Nothing else about the ground
@@ -36,6 +37,9 @@
 .teacher-login-page,
 .teacher-dashboard {
     background-image:
-        linear-gradient(color-mix(in srgb, var(--sky-100) 90%, transparent), color-mix(in srgb, var(--sky-100) 90%, transparent)),
+        linear-gradient(
+            color-mix(in srgb, var(--sky-100) 92%, transparent),
+            color-mix(in srgb, var(--parchment-100) 88%, transparent)
+        ),
         var(--page-art);
 }

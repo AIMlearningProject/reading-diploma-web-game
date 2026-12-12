@@ -49,6 +49,8 @@
     --state-resubmit         : #7b4ce2;
     --state-resubmit-ink     : #2a1f4d;
     --state-danger           : #8b1a1a;
+    /* The ground of a sheet that holds a destructive action. */
+    --state-danger-surface   : #fae6e6;
     --state-neutral          : #5c6877;
     --accept-300             : #90c695;
     --accept-500             : #7db085;
@@ -169,6 +171,8 @@
     --shadow-card       : 0 6px 32px rgba(44, 30, 5, 0.18), 0 2px 8px rgba(44, 30, 5, 0.1);
     --shadow-card-hover : 0 16px 44px rgba(44, 30, 5, 0.22), 0 4px 14px rgba(44, 30, 5, 0.12);
     --shadow-tile       : 0 2px 8px rgba(44, 30, 5, 0.06);
+    /* A sheet lying on the page: a soft sky-tinted cast and a close shadow. */
+    --shadow-elevated   : 0 14px 36px -14px rgba(28, 59, 100, 0.18), 0 4px 12px -4px rgba(44, 30, 5, 0.09);
     --shadow-tile-gold  : 0 4px 16px rgba(196, 151, 58, 0.2);
     --shadow-tile-green : 0 4px 16px rgba(84, 153, 99, 0.2);
     --shadow-tile-violet: 0 4px 16px rgba(123, 76, 226, 0.18);

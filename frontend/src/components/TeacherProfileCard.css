@@ -78,9 +78,9 @@
     line-height: 1.5;
 }
 
-/* The removal sheet takes a faint wash of the danger colour as its ground. */
+/* The removal sheet takes the danger surface, softened, as its ground. */
 .teacher-dashboard .td-profile-card--danger {
-    background: color-mix(in srgb, var(--state-danger) 5%, var(--parchment-000));
+    background: color-mix(in srgb, var(--state-danger-surface) 55%, var(--parchment-000));
 }
 
 .edit-profile-button {
