@@ -421,16 +421,6 @@ function StudentManager({ onSummaryChange }) {
                     <p className="empty-message">Ei oppilaita vielä. Kutsu oppilaat linkillä tai lisää heidät käsin.</p>
                 ) : visibleStudents.length > 0 && (
                     <div className="td-roster">
-                        <div className="td-roster-head" aria-hidden="true">
-                            <span>Oppilas</span>
-                            <span>Luokka-aste</span>
-                            <span className="td-cells td-cells--head">
-                                {LEVELS.map(({ level, name: levelName }) => (
-                                    <span key={level} title={levelName}>{level}</span>
-                                ))}
-                            </span>
-                            <span />
-                        </div>
                         <ul className="td-roster-list">
                             {visibleStudents.map((s) => {
                                 const progress = progressMap[s.id] || []

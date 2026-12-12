@@ -588,23 +588,12 @@ button.td-stat:focus-visible {
 /* One card per pupil, apart from the next by space: the name and a line of
  * what they have done, the grade, the eight continents as squares, and the
  * way into the pupil's detail, which opens inside the same card. */
-.td-roster-head,
 .td-student-row {
     display: grid;
     grid-template-columns: minmax(150px, 1fr) 118px auto 92px;
     align-items: center;
     column-gap: var(--space-4);
     padding: var(--space-3) var(--space-5);
-}
-
-.td-roster-head {
-    padding-top: 0;
-    padding-bottom: var(--space-2);
-    color: var(--ink-700);
-    font-size: var(--fs-meta);
-    font-weight: 800;
-    letter-spacing: var(--ls-label);
-    text-transform: uppercase;
 }
 
 .td-roster-list {
@@ -697,10 +686,6 @@ button.td-stat:focus-visible {
     display: grid;
     grid-template-columns: repeat(8, 34px);
     gap: 6px;
-}
-
-.td-cells--head span {
-    text-align: center;
 }
 
 .td-cell {
@@ -981,10 +966,6 @@ button.td-cell:hover {
 }
 
 @media (max-width: 760px) {
-    .td-roster-head {
-        display: none;
-    }
-
     .td-student-row {
         grid-template-columns: minmax(0, 1fr) auto;
         row-gap: var(--space-2);
