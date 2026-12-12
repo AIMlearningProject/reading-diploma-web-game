@@ -25,9 +25,10 @@ function TeacherDashboard() {
     const [view, setView] = useState('class')
     const [showTransferPopup, setShowTransferPopup] = useState(false)
     const [showAccountDeletionPopup, setShowAccountDeletionPopup] = useState(false)
-    // Answers waiting for the teacher's mark, counted by the class view. Kept
-    // here so the badge stays while another view is open.
-    const [awaitingReview, setAwaitingReview] = useState(0)
+    // The class in two numbers, counted by the class view: answers waiting for
+    // the teacher's mark and pupils. Kept here so the rail's badge stays while
+    // another view is open.
+    const [summary, setSummary] = useState({ awaitingReview: 0, studentCount: 0 })
 
     const handleLogout = async () => {
         await logout()
@@ -35,15 +36,17 @@ function TeacherDashboard() {
     }
 
     const current = VIEWS.find(v => v.key === view)
+    const displayName = user?.name || user?.email || 'Opettaja'
+    const { awaitingReview, studentCount } = summary
 
     return (
         <div className="dashboard teacher-dashboard" style={{ '--page-art': `url(${homeBG})` }}>
-            <aside className="td-rail">
+            <aside className="td-rail" aria-label="Työpöydän valikko">
                 <div className="td-rail-brand">
                     <img className="td-rail-boat" src={siteBoat} alt="" width="75" height="73" />
                     <span>
-                        <strong>Lukudiplomi</strong>
-                        <small>Opettajan työpöytä</small>
+                        <strong>Opettajan hallintapaneeli</strong>
+                        <small>Lukudiplomi</small>
                     </span>
                 </div>
                 <nav className="td-rail-nav" aria-label="Opettajan näkymät">
@@ -60,16 +63,24 @@ function TeacherDashboard() {
                             }}
                         >
                             {v.label}
+                            {/* Answers waiting, on the sun; with none, the size of the class. */}
                             {v.key === 'class' && awaitingReview > 0 && (
-                                <span className="td-rail-badge" aria-hidden="true">
-                                    {awaitingReview}
-                                </span>
+                                <span className="td-rail-badge td-rail-badge--due" aria-hidden="true">{awaitingReview}</span>
+                            )}
+                            {v.key === 'class' && awaitingReview === 0 && studentCount > 0 && (
+                                <span className="td-rail-badge" aria-hidden="true">{studentCount}</span>
                             )}
                         </button>
                     ))}
                 </nav>
                 <div className="td-rail-foot">
-                    <span className="td-rail-user">{user?.name || user?.email}</span>
+                    <div className="td-rail-teacher">
+                        <span className="td-rail-initial" aria-hidden="true">{displayName.trim().charAt(0).toUpperCase()}</span>
+                        <span className="td-rail-who">
+                            <strong>{displayName}</strong>
+                            {user?.email && <small>{user.email}</small>}
+                        </span>
+                    </div>
                     <button className="logout-button" onClick={handleLogout}>
                         Kirjaudu ulos
                     </button>
@@ -95,7 +106,7 @@ function TeacherDashboard() {
                 {/* The books stay loaded across the views: the class view shows the
                     titles of the books a pupil has read. */}
                 <BooksProvider>
-                    {view === 'class' && <StudentManager onAwaitingReviewChange={setAwaitingReview} />}
+                    {view === 'class' && <StudentManager onSummaryChange={setSummary} />}
                     {view === 'books' && <BookManager />}
                 </BooksProvider>
                 {view === 'profile' && (

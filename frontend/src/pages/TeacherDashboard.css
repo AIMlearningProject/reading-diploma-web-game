@@ -54,8 +54,8 @@
 }
 
 /* ── Rail ────────────────────────────────────────────────── */
-/* A block of the brand's navy, the height of the screen. It is set apart from
- * the page by its colour alone. */
+/* A sheet of parchment the height of the screen, set off from the page by a
+ * soft shadow along its edge. The view on screen lies on white paper, lifted. */
 .td-rail {
     position: sticky;
     top: 0;
@@ -64,10 +64,13 @@
     height: 100dvh;
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: var(--space-5);
     padding: var(--space-5) var(--space-4);
-    background: var(--navy-800);
-    color: var(--parchment-000);
+    background: color-mix(in srgb, var(--parchment-100) 94%, transparent);
+    backdrop-filter: blur(10px);
+    box-shadow: 4px 0 24px -16px rgba(20, 44, 78, 0.2);
+    color: var(--navy-800);
+    overflow-y: auto;
     z-index: 20;
 }
 
@@ -75,17 +78,14 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    padding: 0 var(--space-2);
+    padding: var(--space-2);
 }
 
 .td-rail-boat {
     display: block;
     flex: none;
-    width: 46px;
+    width: 42px;
     height: auto;
-    padding: 4px;
-    background: var(--book-paper);
-    border-radius: var(--radius-round);
 }
 
 .td-rail-brand span {
@@ -95,106 +95,151 @@
 }
 
 .td-rail-brand strong {
-    font-size: 1.2rem;
+    font-size: 1.05rem;
     font-weight: 900;
-    line-height: 1.1;
+    line-height: 1.2;
+    color: var(--navy-800);
 }
 
 .td-rail-brand small {
-    color: var(--brass-200);
-    font-size: var(--fs-body-xs);
-    font-weight: 700;
+    color: var(--ink-700);
+    font-size: var(--fs-meta);
+    font-weight: 800;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
 }
 
 .td-rail-nav {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--space-2);
 }
 
 .td-rail-link {
     min-height: 34px;
-    padding: var(--space-3) var(--space-4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    width: 100%;
+    padding: 0.65rem 0.95rem;
     background: transparent;
     border: 0;
-    border-radius: var(--radius-md);
-    color: var(--parchment-000);
+    border-radius: var(--radius-card);
+    color: var(--ink-700);
     font-family: var(--font-body);
-    font-size: var(--fs-body);
-    font-weight: 700;
+    font-size: 0.96rem;
+    font-weight: 800;
     text-align: left;
     cursor: pointer;
-    transition: background 0.15s;
+    transition: background-color 0.16s, color 0.16s;
 }
 
 .td-rail-link:hover {
-    background: var(--navy-600);
-}
-
-/* Answers waiting for review: the sun's count beside Luokka. */
-.td-rail-badge {
-    display: inline-block;
-    min-width: 1.6em;
-    margin-left: var(--space-2);
-    padding: 0.1rem 0.45rem;
-    background: var(--book-sun);
-    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--parchment-200) 80%, transparent);
     color: var(--navy-800);
-    font-size: var(--fs-badge);
-    font-weight: 900;
-    text-align: center;
 }
 
-/* On the sun segment itself the badge turns navy. */
-.td-rail-link--active .td-rail-badge {
-    background: var(--navy-800);
-    color: var(--book-sun);
-}
-
-/* The view on screen: the sun, as the primary button. */
 .td-rail-link--active,
 .td-rail-link--active:hover {
-    background: var(--book-sun);
+    background: var(--parchment-000);
     color: var(--navy-800);
+    box-shadow: var(--shadow-tile);
+}
+
+/* The size of the class beside Luokka; the sun when answers are waiting. */
+.td-rail-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    padding: 0.12rem 0.5rem;
+    background: var(--parchment-200);
+    border-radius: var(--radius-pill);
+    color: var(--ink-700);
+    font-size: var(--fs-micro);
     font-weight: 900;
 }
 
+.td-rail-badge--due {
+    background: var(--book-sun);
+    color: var(--navy-800);
+}
+
+/* The teacher and the way out, on a card of white paper at the foot. */
 .td-rail-foot {
     margin-top: auto;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
     gap: var(--space-3);
-    padding: 0 var(--space-2);
+    padding: var(--space-3);
+    background: var(--parchment-000);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-tile);
 }
 
-.td-rail-user {
-    max-width: 100%;
+.td-rail-teacher {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.td-rail-initial {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex: none;
+    border-radius: var(--radius-round);
+    background: var(--navy-700);
+    color: var(--book-paper);
+    font-weight: 900;
+}
+
+.td-rail-who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.td-rail-who strong,
+.td-rail-who small {
     overflow: hidden;
     text-overflow: ellipsis;
-    color: var(--brass-200);
-    font-size: var(--fs-body-sm);
-    font-weight: 700;
+    white-space: nowrap;
+}
+
+.td-rail-who strong {
+    color: var(--navy-800);
+    font-size: 0.94rem;
+    font-weight: 900;
+}
+
+.td-rail-who small {
+    color: var(--ink-700);
+    font-size: var(--fs-micro);
 }
 
 .teacher-dashboard .logout-button {
     min-height: 34px;
-    padding: var(--space-2) var(--space-4);
+    width: 100%;
+    padding: 0.48rem var(--space-4);
     background: transparent;
-    border: var(--border-hairline) solid rgba(253, 251, 244, 0.5);
+    border: var(--border-hairline) solid var(--brass-500);
     border-radius: var(--radius-md);
-    color: var(--parchment-000);
+    color: var(--navy-800);
     font-family: var(--font-body);
     font-size: var(--fs-body-sm);
     font-weight: 800;
     white-space: nowrap;
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
+    transition: background-color 0.16s, border-color 0.16s;
 }
 
 .teacher-dashboard .logout-button:hover {
-    background: var(--navy-600);
-    border-color: var(--parchment-000);
+    background: var(--parchment-200);
+    border-color: var(--brass-700);
 }
 
 /* ── Main ────────────────────────────────────────────────── */
@@ -850,8 +895,35 @@ button.td-cell:hover {
     }
 
     .td-rail-brand small,
-    .td-rail-user {
+    .td-rail-teacher {
         display: none;
+    }
+
+    .td-rail-foot {
+        flex-direction: row;
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .td-rail {
+        box-shadow: var(--shadow-header);
+        background: var(--parchment-100);
+    }
+
+    .td-rail-link {
+        width: auto;
+    }
+
+    /* The title gives way before the logout button does. */
+    .td-rail-brand {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 0;
+    }
+
+    .td-rail-foot {
+        flex: none;
     }
 
     .td-rail-boat {

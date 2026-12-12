@@ -26,7 +26,7 @@ const ROSTER_FILTERS = [
     { key: 'resubmit', label: 'Korjattavat' }
 ]
 
-function StudentManager({ onAwaitingReviewChange }) {
+function StudentManager({ onSummaryChange }) {
     const [students, setStudents] = useState([])
     const [name, setName] = useState('')
     const [password, setPassword] = useState('')
@@ -216,10 +216,10 @@ function StudentManager({ onAwaitingReviewChange }) {
             .filter(({ level }) => stateOf(s.id, level) === 'complete')
             .map(continent => ({ student: s, ...continent }))
     )
-    // The rail shows the same number beside the class view.
+    // The rail shows these numbers beside the class view.
     useEffect(() => {
-        onAwaitingReviewChange?.(reviewQueue.length)
-    }, [reviewQueue.length, onAwaitingReviewChange])
+        onSummaryChange?.({ awaitingReview: reviewQueue.length, studentCount: students.length })
+    }, [reviewQueue.length, students.length, onSummaryChange])
 
     const countState = (state) =>
         students.reduce((n, s) => n + LEVELS.filter(({ level }) => stateOf(s.id, level) === state).length, 0)
