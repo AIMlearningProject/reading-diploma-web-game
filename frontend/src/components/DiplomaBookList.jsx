@@ -72,15 +72,15 @@ export default function DiplomaBookList({ grades = [], defaultGrade = 1 }) {
         }).toSorted((a, b) => a.level - b.level)
     }, [catalogue, books])
 
+    // A chosen continent with a group of its own narrows the list to it; a
+    // free-choice one offers the whole year's list and narrows nothing.
+    const narrowedTo = continentGroups.find((c) => c.mapKey === mapKey && !c.free)
+
     const filtered = useMemo(() => {
         const q = query.toLowerCase().trim()
         let base = books
-        if (mapKey) {
-            const chosen = continentGroups.find((c) => c.mapKey === mapKey)
-            // A free-choice continent offers everything, so it filters nothing.
-            if (chosen && !chosen.free) {
-                base = base.filter((book) => chosen.categories.includes(book.category))
-            }
+        if (narrowedTo) {
+            base = base.filter((book) => narrowedTo.categories.includes(book.category))
         }
         if (q) {
             // Search has to reach the individual titles of a row that lists
@@ -90,7 +90,7 @@ export default function DiplomaBookList({ grades = [], defaultGrade = 1 }) {
             ).toLowerCase().includes(q))
         }
         return base
-    }, [books, query, mapKey, continentGroups])
+    }, [books, query, narrowedTo])
 
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
     const pageSlice = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
@@ -179,8 +179,8 @@ export default function DiplomaBookList({ grades = [], defaultGrade = 1 }) {
                                     <th>Nimi</th>
                                     <th>Kirjoittaja</th>
                                     <th>Ryhmä</th>
-                                    {/* With one continent chosen, every row would name it again. */}
-                                    {!mapKey && <th>Manner</th>}
+                                    {/* Narrowed to one continent, every row would name it again. */}
+                                    {!narrowedTo && <th>Manner</th>}
                                 </tr>
                             </thead>
                             <tbody>
@@ -201,7 +201,7 @@ export default function DiplomaBookList({ grades = [], defaultGrade = 1 }) {
                                             </td>
                                             <td data-label="Kirjoittaja">{book.author || '—'}</td>
                                             <td data-label="Ryhmä">{book.category}</td>
-                                            {!mapKey && (
+                                            {!narrowedTo && (
                                                 <td data-label="Manner">
                                                     {continent ? `${continent.level}. ${continent.name}` : FREE_CHOICE_LABEL}
                                                 </td>
