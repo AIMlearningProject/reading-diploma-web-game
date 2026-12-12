@@ -165,7 +165,8 @@ export default function DiplomaBookList({ grades = [], defaultGrade = 1 }) {
                                             <strong>{c.name}</strong>
                                             <span>{c.label}</span>
                                         </span>
-                                        <span className="continent-chip-count">{c.count}</span>
+                                        {/* A free-choice continent offers the whole list, counted above. */}
+                                        {!c.free && <span className="continent-chip-count">{c.count}</span>}
                                     </button>
                                 </li>
                             ))}
