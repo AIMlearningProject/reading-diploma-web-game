@@ -322,6 +322,38 @@ function StudentManager({ onSummaryChange }) {
                     <h2 id="td-roster-title">Oppilaat {students.length > 0 && <span className="student-count">{students.length}</span>}</h2>
                 </div>
 
+                {/* Finding a pupil comes first; the tools for adding pupils sit under it. */}
+                {students.length > 0 && (
+                    <div className="td-roster-bar">
+                        <label className="td-search">
+                            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                                <circle cx="7" cy="7" r="4.5" />
+                                <path d="M10.5 10.5L14 14" />
+                            </svg>
+                            <input
+                                type="search"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Hae nimellä tai sähköpostilla"
+                                aria-label="Hae oppilasta nimellä tai sähköpostilla"
+                            />
+                        </label>
+                        <div className="td-switch" role="group" aria-label="Näytä oppilaat">
+                            {ROSTER_FILTERS.map(f => (
+                                <button
+                                    key={f.key}
+                                    type="button"
+                                    className={`td-switch-option${statusFilter === f.key ? ' td-switch-option--active' : ''}`}
+                                    aria-pressed={statusFilter === f.key}
+                                    onClick={() => setStatusFilter(f.key)}
+                                >
+                                    {f.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
                 <div className="td-tools">
                     <InviteSection />
                     <button
@@ -380,37 +412,6 @@ function StudentManager({ onSummaryChange }) {
                     </form>
                 )}
                 {error && <p className="section-error">{error}</p>}
-
-                {students.length > 0 && (
-                    <div className="td-roster-bar">
-                        <label className="td-search">
-                            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                                <circle cx="7" cy="7" r="4.5" />
-                                <path d="M10.5 10.5L14 14" />
-                            </svg>
-                            <input
-                                type="search"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Hae nimellä tai sähköpostilla"
-                                aria-label="Hae oppilasta nimellä tai sähköpostilla"
-                            />
-                        </label>
-                        <div className="td-switch" role="group" aria-label="Näytä oppilaat">
-                            {ROSTER_FILTERS.map(f => (
-                                <button
-                                    key={f.key}
-                                    type="button"
-                                    className={`td-switch-option${statusFilter === f.key ? ' td-switch-option--active' : ''}`}
-                                    aria-pressed={statusFilter === f.key}
-                                    onClick={() => setStatusFilter(f.key)}
-                                >
-                                    {f.label}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                )}
 
                 {students.length > 0 && visibleStudents.length === 0 && (
                     <p className="empty-message">Näillä ehdoilla ei löytynyt oppilaita.</p>
