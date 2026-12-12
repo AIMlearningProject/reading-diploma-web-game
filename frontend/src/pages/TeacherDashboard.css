@@ -23,6 +23,8 @@
  *                           a marker: a status, a count, a numeral, an avatar.
  *        var(--radius-card) a pupil's card on the class view: one card apart
  *                           from the next, never a box round a group.
+ *      A table row is one band of var(--radius-md): its first cell takes the
+ *      left corners and its last the right.
  *   2. A border says "this is interactive". It is not a way to group. A
  *      container groups with a ground of its own colour and with space; never
  *      with a box, and never with a rule: no hairline under a heading, between
@@ -520,8 +522,10 @@ button.td-stat:focus-visible {
     font-weight: 700;
 }
 
-/* The filters: pills on a parchment track, the one in use lifted on paper. */
-.td-switch {
+/* The filters and the book tabs: pills on a parchment track, the one in use
+ * lifted on paper. */
+.td-switch,
+.book-tabs {
     display: inline-flex;
     flex-wrap: wrap;
     gap: var(--space-1);
@@ -530,7 +534,11 @@ button.td-stat:focus-visible {
     border-radius: var(--radius-pill);
 }
 
-.td-switch-option {
+.td-switch-option,
+.book-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     min-height: 34px;
     padding: 0.35rem 0.9rem;
     background: transparent;
@@ -544,15 +552,36 @@ button.td-stat:focus-visible {
     transition: background-color 0.15s, color 0.15s;
 }
 
-.td-switch-option:hover {
+.td-switch-option:hover,
+.book-tab:hover {
     color: var(--navy-800);
 }
 
 .td-switch-option--active,
-.td-switch-option--active:hover {
+.td-switch-option--active:hover,
+.book-tab--active,
+.book-tab--active:hover {
     background: var(--page-white);
     color: var(--navy-800);
     box-shadow: var(--shadow-tile);
+}
+
+/* A phone: the track spans the width and the options share it, so three
+ * filters keep to one row. */
+@media (max-width: 480px) {
+    .td-switch,
+    .book-tabs {
+        display: flex;
+        flex-wrap: nowrap;
+    }
+
+    .td-switch-option,
+    .book-tab {
+        flex: 1 1 auto;
+        justify-content: center;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
 }
 
 /* ── Roster ──────────────────────────────────────────────── */
@@ -1009,10 +1038,13 @@ td[data-label="Toiminnot"] {
     white-space: nowrap;
 }
 
+/* Each row is a band of parchment with rounded ends, apart from the next by a
+   small gap; the title in the first column is the row's subject. */
 .data-table {
     width: 100%;
-    border-collapse: collapse;
-    margin-bottom: var(--space-5);
+    border-collapse: separate;
+    border-spacing: 0 4px;
+    margin-bottom: var(--space-4);
 }
 
 /* 0.14em tracking pulls Finnish column names apart faster than it helps them
@@ -1028,11 +1060,22 @@ td[data-label="Toiminnot"] {
 }
 
 .data-table td {
-    padding: 0.85rem var(--space-4);
-    font-size: var(--fs-body);
+    padding: 0.75rem var(--space-4);
+    background: var(--parchment-100);
+    font-size: var(--fs-body-sm);
     color: var(--ink-900);
     text-align: left;
     transition: background 0.18s, box-shadow 0.18s;
+}
+
+.data-table tbody tr td:first-child {
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+    color: var(--navy-800);
+    font-weight: 800;
+}
+
+.data-table tbody tr td:last-child {
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
 .book-cover-thumb {
@@ -1073,7 +1116,11 @@ td[data-label="Toiminnot"] {
     box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
 }
 
-.data-table tbody tr:nth-child(odd) td {
+.data-table tbody tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--parchment-100) 50%, var(--parchment-000));
+}
+
+.data-table tbody tr:hover td {
     background: var(--parchment-200);
 }
 
@@ -1917,45 +1964,21 @@ td[data-label="Toiminnot"] {
 /* --- Kirjat: the library's list and the class's own, one tab each --------- */
 
 .book-tabs {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    margin: 0 0 var(--space-5);
-    padding: var(--space-1);
-    background: var(--parchment-200);
+    margin: 0 0 var(--space-4);
 }
 
-/* A segmented switch: the list on screen is the navy segment. */
-.book-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: var(--space-2) var(--space-4);
-    min-height: 34px;
-    background: transparent;
-    border: 0;
-    border-radius: var(--radius-md);
-    color: var(--ink-700);
+.book-tab-count {
+    padding: 0.05rem 0.5rem;
+    background: var(--parchment-000);
+    border-radius: var(--radius-pill);
     font-family: var(--font-body);
-    font-size: var(--fs-body-sm);
-    font-weight: 800;
-    cursor: pointer;
-}
-
-.book-tab:hover {
-    color: var(--ink-900);
-    background: rgba(196, 151, 58, 0.14);
-}
-
-.book-tab--active,
-.book-tab--active:hover {
-    background: var(--navy-700);
-    color: var(--parchment-000);
+    font-size: var(--fs-micro);
+    font-weight: 900;
+    color: var(--navy-800);
 }
 
 .book-tab--active .book-tab-count {
-    background: var(--book-sun);
-    color: var(--navy-800);
+    background: var(--parchment-200);
 }
 
 .book-tab-count {
@@ -1991,6 +2014,15 @@ td[data-label="Toiminnot"] {
 
 .diploma-books-table th:nth-child(4),
 .diploma-books-table td:nth-child(4) { width: 18%; }
+
+/* A wide window gives the title the room to stay on one line. */
+@media (min-width: 1100px) {
+    .diploma-books-table th:nth-child(1),
+    .diploma-books-table td:nth-child(1) { width: 50%; }
+
+    .diploma-books-table th:nth-child(n + 2),
+    .diploma-books-table td:nth-child(n + 2) { width: 16.6%; }
+}
 
 /* break-word, not anywhere: anywhere splits a word the moment a line is tight,
    and Finnish compounds are long -- it turned Elainystavamme into two pieces.
@@ -2043,9 +2075,8 @@ td[data-label="Toiminnot"] {
 }
 
 .diploma-books-intro {
-    margin: 0 0 0.9rem;
+    margin: 0 0 var(--space-4);
     font-size: var(--fs-body-sm);
-    font-style: italic;
     line-height: 1.5;
     color: var(--ink-700);
 }
@@ -2053,54 +2084,69 @@ td[data-label="Toiminnot"] {
 .diploma-books-controls {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3) var(--space-4);
-    margin-bottom: 0.9rem;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--parchment-100);
+    border-radius: var(--radius-md);
 }
 
 .diploma-books-field {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-    font-size: var(--fs-meta);
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-size: var(--fs-micro);
+    font-weight: 900;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--ink-700);
 }
 
 .diploma-books-field select,
 .diploma-books-field input {
-    padding: 0.4rem 0.1rem;
+    padding: 0.4rem 0.75rem;
     min-height: 34px;
-    background: transparent;
-    border: none;
-    border-bottom: var(--border-frame) solid var(--brass-500);
-    border-radius: 0;
-    color: var(--ink-900);
+    background: var(--parchment-000);
+    border: var(--border-hairline) solid var(--parchment-400);
+    border-radius: var(--radius-md);
+    color: var(--navy-800);
     font-family: var(--font-body);
     font-size: var(--fs-body-sm);
-    font-weight: 400;
+    font-weight: 700;
     letter-spacing: normal;
     text-transform: none;
 }
 
 .diploma-books-field select:hover,
 .diploma-books-field input:hover {
-    border-bottom-color: var(--brass-600);
+    border-color: var(--brass-500);
+}
+
+.diploma-books-field select:focus,
+.diploma-books-field input:focus {
+    border-color: var(--blue-400);
+    background: var(--page-white);
 }
 
 .diploma-books-search {
     flex: 1 1 14rem;
 }
 
+.diploma-books-search input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
 .diploma-books-summary {
-    margin-bottom: 0.7rem;
+    margin-bottom: var(--space-3);
     font-size: var(--fs-body-sm);
-    color: var(--ink-900);
+    font-weight: 700;
+    color: var(--ink-700);
 }
 
 .diploma-books-summary strong {
-    color: var(--ink-700);
+    color: var(--navy-800);
+    font-weight: 900;
 }
 
 /* One card per continent, so a teacher can see at a glance what each stands
@@ -2120,9 +2166,9 @@ td[data-label="Toiminnot"] {
     align-items: center;
     gap: 0.6rem;
     width: 100%;
-    padding: var(--space-2) 0.65rem;
-    background: rgba(253, 246, 227, 0.75);
-    border: var(--border-hairline) solid rgba(196, 151, 58, 0.45);
+    padding: var(--space-2) 0.75rem;
+    background: var(--parchment-100);
+    border: var(--border-hairline) solid var(--parchment-300);
     border-radius: var(--radius-md);
     font-family: inherit;
     text-align: left;
@@ -2131,7 +2177,7 @@ td[data-label="Toiminnot"] {
 }
 
 .continent-chip:hover {
-    background: rgba(253, 246, 227, 1);
+    background: var(--parchment-200);
     border-color: var(--brass-500);
 }
 
@@ -2142,12 +2188,11 @@ td[data-label="Toiminnot"] {
     flex: 0 0 auto;
     width: 1.6rem;
     height: 1.6rem;
-    background: linear-gradient(180deg, var(--brass-300), var(--brass-500));
-    border: var(--border-hairline) solid var(--brass-600);
+    background: var(--book-sun);
     border-radius: var(--radius-round);
-    color: var(--navy-700);
+    color: var(--navy-800);
     font-size: var(--fs-badge);
-    font-weight: 800;
+    font-weight: 900;
 }
 
 .continent-chip-body {
@@ -2171,7 +2216,7 @@ td[data-label="Toiminnot"] {
 }
 
 .continent-chip--free .continent-chip-level {
-    background: rgba(196, 151, 58, 0.28);
+    background: var(--parchment-200);
     color: var(--ink-700);
 }
 
@@ -2181,20 +2226,19 @@ td[data-label="Toiminnot"] {
 
 .continent-chip-count {
     margin-left: auto;
-    font-size: var(--fs-body-sm);
-    font-weight: 700;
+    font-size: var(--fs-badge);
+    font-weight: 900;
     color: var(--ink-700);
 }
 
 /* A catalogue row that offers a choice rather than naming one book. */
 .diploma-books-flag {
     margin-left: 0.45rem;
-    padding: 0.05rem 0.4rem;
-    border: var(--border-hairline) solid rgba(196, 151, 58, 0.6);
+    padding: 0.1rem 0.5rem;
+    background: var(--parchment-200);
     border-radius: var(--radius-pill);
     font-size: var(--fs-micro);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-weight: 800;
     color: var(--ink-700);
     white-space: nowrap;
     cursor: help;
@@ -2205,30 +2249,75 @@ td[data-label="Toiminnot"] {
     align-items: center;
     justify-content: center;
     gap: var(--space-3);
-    margin-top: 0.8rem;
+    margin-top: var(--space-3);
     font-size: var(--fs-body-sm);
-    color: var(--ink-900);
+    font-weight: 800;
+    color: var(--navy-800);
 }
 
 .diploma-books-pager button {
     min-height: 34px;
     width: 34px;
-    background: transparent;
-    border: var(--border-hairline) solid var(--brass-500);
+    background: var(--parchment-100);
+    border: var(--border-hairline) solid var(--parchment-400);
     border-radius: var(--radius-md);
-    color: var(--ink-700);
+    color: var(--navy-800);
     font-family: inherit;
-    font-weight: 700;
+    font-weight: 900;
     cursor: pointer;
     transition: background 0.15s, color 0.15s;
 }
 
 .diploma-books-pager button:hover:not(:disabled) {
-    background: rgba(196, 151, 58, 0.12);
-    color: var(--ink-900);
+    background: var(--parchment-200);
 }
 
 .diploma-books-pager button:disabled {
     opacity: 0.35;
     cursor: not-allowed;
+}
+
+/* Phone: a table row turns into a card of its own, each value with its column
+   name beside it. The title, first, needs no name. Placed after every
+   .data-table rule so the card's ground wins over the cells' bands. */
+@media (max-width: 600px) {
+    .data-table thead {
+        display: none;
+    }
+
+    /* The class's own books have a list of their own on a phone. */
+    .data-table:not(.desktop-book-list),
+    .data-table tbody,
+    .data-table tr,
+    .data-table td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .data-table tbody tr {
+        margin-bottom: var(--space-2);
+        padding: var(--space-3);
+        background: var(--parchment-100);
+        border-radius: var(--radius-md);
+    }
+
+    .data-table tbody tr:nth-child(n) td {
+        padding: var(--space-1) 0;
+        background: transparent;
+        border-radius: 0;
+    }
+
+    .data-table td::before {
+        content: attr(data-label);
+        color: var(--ink-700);
+        font-size: var(--fs-micro);
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .data-table td:first-child::before {
+        content: none;
+    }
 }

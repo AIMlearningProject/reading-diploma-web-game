@@ -3,7 +3,7 @@
    the ground is navy rather than parchment.
 
    The colours are shared; the shape is not. The teacher page follows the shape
-   law in TeacherDashboard.css -- underline fields, one 34px baseline -- and
+   law in TeacherDashboard.css -- boxed fields, one 34px baseline -- and
    those rules are scoped under .teacher-dashboard so the pupil's panel keeps
    its own controls. */
 
@@ -142,18 +142,35 @@
     color: var(--brass-200);
 }
 
-/* --- Teacher page: fields keep only their underline --- */
+/* --- Teacher page: the same boxed fields and pager as the diploma list --- */
 .teacher-dashboard .search-input,
 .teacher-dashboard .booktype-select {
-    background: transparent;
-    border: none;
-    border-bottom: var(--border-frame) solid var(--brass-500);
-    border-radius: 0;
-    padding-left: 0.1rem;
-    padding-right: 0.1rem;
+    padding: 0.4rem 0.75rem;
+    background: var(--parchment-000);
+    border: var(--border-hairline) solid var(--parchment-400);
+    border-radius: var(--radius-md);
+    color: var(--navy-800);
+    font-weight: 700;
 }
 
 .teacher-dashboard .search-input:hover,
 .teacher-dashboard .booktype-select:hover {
-    border-bottom-color: var(--brass-600);
+    border-color: var(--brass-500);
+}
+
+.teacher-dashboard .search-input:focus,
+.teacher-dashboard .booktype-select:focus {
+    border-color: var(--blue-400);
+    background: var(--page-white);
+}
+
+.teacher-dashboard .pager-button.sb-teacher {
+    background: var(--parchment-100);
+    border-color: var(--parchment-400);
+    color: var(--navy-800);
+    font-weight: 900;
+}
+
+.teacher-dashboard .pager-button.sb-teacher:hover {
+    background: var(--parchment-200);
 }

@@ -8,7 +8,8 @@
 // Three rules, checked over the teacher-side stylesheets:
 //
 //   1. RADIUS  Only 0, --radius-md, --radius-card (pupil cards), --radius-pill
-//              and --radius-round appear.
+//              and --radius-round appear, plus the tab shape and the two ends
+//              of a table row, which are --radius-md split over cells.
 //   2. BOX     A rule may not have both a full border and a non-zero radius
 //              unless its selector is something you click, type into, or look
 //              at as an image or a marker. Containers group with a ground of
@@ -44,7 +45,10 @@ const RADII = new Set([
     // the pupil cards on the class view: a card apart, not a box round a group
     'var(--radius-card)',
     // the one tab shape: rounded at the top, square where it meets its rule
-    'var(--radius-md) var(--radius-md) 0 0'
+    'var(--radius-md) var(--radius-md) 0 0',
+    // a table row's two ends: the row is one band of md radius, cut into cells
+    'var(--radius-md) 0 0 var(--radius-md)',
+    '0 var(--radius-md) var(--radius-md) 0'
 ])
 
 // A selector may carry a box when it is one of these. Everything else groups
