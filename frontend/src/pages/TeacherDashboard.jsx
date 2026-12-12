@@ -90,7 +90,7 @@ function TeacherDashboard() {
             <main className="td-main">
                 <header className="td-main-head">
                     <h1>{current.title}</h1>
-                    {view === 'class' ? <p>Tervetuloa, {displayName}.</p> : current.lead && <p>{current.lead}</p>}
+                    {current.lead && <p>{current.lead}</p>}
                 </header>
 
                 <AccountDeletionPopup
