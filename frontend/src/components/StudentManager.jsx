@@ -676,7 +676,8 @@ function StudentManager({ onSummaryChange }) {
                                                                                             {title || <em>Ei kirjaa valittuna</em>}
                                                                                         </span>
                                                                                         <span className="node-row-pct">
-                                                                                            {isDone ? 'Luettu' : `${pct} %`}
+                                                                                            {/* A slot with no book has nothing read to count. */}
+                                                                                            {isDone ? 'Luettu' : (title || pct > 0) && `${pct} %`}
                                                                                         </span>
                                                                                     </div>
                                                                                 )
