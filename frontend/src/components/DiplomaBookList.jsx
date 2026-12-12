@@ -179,7 +179,8 @@ export default function DiplomaBookList({ grades = [], defaultGrade = 1 }) {
                                     <th>Nimi</th>
                                     <th>Kirjoittaja</th>
                                     <th>Ryhmä</th>
-                                    <th>Manner</th>
+                                    {/* With one continent chosen, every row would name it again. */}
+                                    {!mapKey && <th>Manner</th>}
                                 </tr>
                             </thead>
                             <tbody>
@@ -200,9 +201,11 @@ export default function DiplomaBookList({ grades = [], defaultGrade = 1 }) {
                                             </td>
                                             <td data-label="Kirjoittaja">{book.author || '—'}</td>
                                             <td data-label="Ryhmä">{book.category}</td>
-                                            <td data-label="Manner">
-                                                {continent ? `${continent.level}. ${continent.name}` : FREE_CHOICE_LABEL}
-                                            </td>
+                                            {!mapKey && (
+                                                <td data-label="Manner">
+                                                    {continent ? `${continent.level}. ${continent.name}` : FREE_CHOICE_LABEL}
+                                                </td>
+                                            )}
                                         </tr>
                                     )
                                 })}
