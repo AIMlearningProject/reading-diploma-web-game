@@ -910,8 +910,11 @@ button.td-cell:hover {
 /* ── Narrow screens ──────────────────────────────────────── */
 /* The rail lies across the top as a bar; the views become tabs in it. */
 @media (max-width: 900px) {
+    /* Two rows, bar and view; a short view must not share out the spare
+       height of the page between them. */
     .teacher-dashboard {
         grid-template-columns: minmax(0, 1fr);
+        align-content: start;
     }
 
     .td-rail {
