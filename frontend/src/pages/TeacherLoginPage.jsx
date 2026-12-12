@@ -40,7 +40,6 @@ function TeacherLoginPage() {
                         &larr; Takaisin
                     </button>
                     <h2>Opettajan kirjautuminen</h2>
-                    <p>Kirjaudu Google-tililläsi</p>
                     <button className="google-button" onClick={handleGoogleLogin}>
                         Kirjaudu Google-tilillä
                     </button>
